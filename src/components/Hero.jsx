@@ -454,7 +454,7 @@ function Hero() {
                 <span className="text-base font-semibold text-[#D4AF37]">₱1,699</span>
               </div>
               <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                Extrait de Parfum · 50 ML
+                Eau De Parfum · 50 ML
               </p>
               <p className="mt-2 text-xs leading-5 text-white/50">
                 {fragrances[0].description}
@@ -516,7 +516,7 @@ function Hero() {
                 <span className="text-base font-semibold text-[#D4AF37]">₱1,699</span>
               </div>
               <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#D4AF37]">
-                Extrait de Parfum · 50 ML
+                Eau De Parfum · 50 ML
               </p>
               <p className="mt-2 text-xs leading-5 text-white/50">
                 {fragrances[1].description}
@@ -550,7 +550,7 @@ function Hero() {
               Pour Homme &amp; Pour Femme
             </h3>
             <p className="mt-0.5 text-[11px] text-white/60">
-              <span className="font-semibold text-[#D4AF37]">₱1,699 each</span> · 50ml Extrait De Parfum
+              <span className="font-semibold text-[#D4AF37]">₱1,699 each</span> · 50ml Eau De Parfum
             </p>
             <div className="mt-2.5 flex items-center justify-center gap-2">
               <Link
