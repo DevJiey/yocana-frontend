@@ -21,6 +21,28 @@ import GoldDustGalaxy from "../../components/GoldDustGalaxy"
 import { addToGuestCart } from "../../utils/guestCart"
 import hommeImage from "../../assets/collection-homme.webp"
 import femmeImage from "../../assets/collection-femme.webp"
+import hommeCampaignOne from "../../assets/homme-campaign-1.webp"
+import hommeCampaignTwo from "../../assets/homme-campaign-2.webp"
+import hommeCampaignThree from "../../assets/homme-campaign-3.webp"
+import hommeCampaignFour from "../../assets/homme-campaign-4.webp"
+import femmeCampaignOne from "../../assets/femme-campaign-1.webp"
+import femmeCampaignTwo from "../../assets/femme-campaign-2.webp"
+import femmeCampaignThree from "../../assets/femme-campaign-3.webp"
+import femmeCampaignFour from "../../assets/femme-campaign-4.webp"
+
+const hommeGalleryImages = [
+  { src: hommeCampaignOne, alt: "Pour Homme fragrance campaign portrait" },
+  { src: hommeCampaignTwo, alt: "Model holding YOCANA Pour Homme" },
+  { src: hommeCampaignThree, alt: "YOCANA Pour Homme campaign portrait" },
+  { src: hommeCampaignFour, alt: "Model with YOCANA Pour Homme fragrance" },
+]
+
+const femmeGalleryImages = [
+  { src: femmeCampaignOne, alt: "YOCANA Pour Femme fragrance campaign portrait" },
+  { src: femmeCampaignTwo, alt: "Model with YOCANA Pour Femme fragrance" },
+  { src: femmeCampaignThree, alt: "YOCANA Pour Femme campaign portrait" },
+  { src: femmeCampaignFour, alt: "Model holding YOCANA Pour Femme" },
+]
 
 function ProductDetails() {
   const { id } = useParams()
@@ -31,6 +53,7 @@ function ProductDetails() {
   const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
+  const [selectedGalleryImage, setSelectedGalleryImage] = useState(0)
 
   const [cartOverlay, setCartOverlay] = useState(false)
   const [cartStatus, setCartStatus] = useState("loading")
@@ -42,6 +65,7 @@ function ProductDetails() {
       try {
         setLoading(true)
         setError("")
+        setSelectedGalleryImage(0)
 
         const response = await fetch(
           `${API_URL}/api/products/${id}`
@@ -382,6 +406,20 @@ function ProductDetails() {
     return hommeImage
   }
 
+  const isHommeProduct = () => {
+    const category = product?.category?.toLowerCase()
+    const name = product?.name?.toLowerCase()
+
+    return category !== "women" && !name?.includes("femme")
+  }
+
+  const isFemmeProduct = () => {
+    const category = product?.category?.toLowerCase()
+    const name = product?.name?.toLowerCase()
+
+    return category === "women" || name?.includes("femme")
+  }
+
   const getGlow = () => {
     if (!product) {
       return "rgba(0, 119, 255, 0.22)"
@@ -450,6 +488,19 @@ function ProductDetails() {
   }
 
   const productImage = getProductImage()
+  const galleryImages = isHommeProduct()
+    ? [
+        { src: productImage, alt: "YOCANA Pour Homme bottle" },
+        ...hommeGalleryImages,
+      ]
+    : isFemmeProduct()
+      ? [
+          { src: productImage, alt: "YOCANA Pour Femme bottle" },
+          ...femmeGalleryImages,
+        ]
+      : [{ src: productImage, alt: product.name }]
+  const activeGalleryImage =
+    galleryImages[selectedGalleryImage] || galleryImages[0]
   const glow = getGlow()
 
   return (
@@ -493,18 +544,51 @@ function ProductDetails() {
               transition={{
                 duration: 0.65,
               }}
-              className="relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/[0.12] bg-[#050505] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] backdrop-blur-xl sm:aspect-auto sm:flex sm:h-[420px] sm:items-center sm:justify-center sm:rounded-2xl sm:py-3 md:h-[540px] md:py-4"
+              className="relative w-full"
             >
-              <img
-                ref={productImageRef}
-                src={productImage}
-                alt={product.name}
-                className="h-full w-full select-none object-cover object-center sm:w-auto sm:max-w-full sm:object-contain sm:[mask-image:linear-gradient(to_right,transparent,black_16%,black_84%,transparent)]"
-                draggable="false"
-              />
+              <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-white/[0.12] bg-[#050505] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] backdrop-blur-xl sm:rounded-2xl">
+                <img
+                  ref={productImageRef}
+                  src={activeGalleryImage.src}
+                  alt={activeGalleryImage.alt}
+                  className="h-full w-full select-none object-cover object-center"
+                  draggable="false"
+                  fetchPriority="high"
+                  decoding="async"
+                />
 
-              {/* Seamless Edge Vignette */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/80 via-transparent to-black/25" />
+                {/* Seamless Edge Vignette */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080808]/10 via-transparent to-black/5" />
+              </div>
+
+              {galleryImages.length > 1 && (
+                <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center px-3 sm:bottom-4">
+                  <div className="flex items-center gap-1 rounded-xl border border-white/15 bg-black/30 p-1 shadow-lg backdrop-blur-md sm:gap-2 sm:p-2">
+                  {galleryImages.map((image, index) => (
+                    <button
+                      key={image.src}
+                      type="button"
+                      onClick={() => setSelectedGalleryImage(index)}
+                      aria-label={index === 0 ? "Show bottle photo" : `Show campaign photo ${index} of 4`}
+                      aria-pressed={selectedGalleryImage === index}
+                      className={`group h-[clamp(52px,16.4vw,64px)] w-[clamp(52px,16.4vw,64px)] overflow-hidden rounded-lg border bg-[#0a0a0a] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_0_18px_rgba(212,175,55,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] sm:h-[clamp(56px,7.2vw,80px)] sm:w-[clamp(56px,7.2vw,80px)] ${
+                        selectedGalleryImage === index
+                          ? "border-[#D4AF37] shadow-[0_0_14px_rgba(212,175,55,0.35)]"
+                          : "border-white/20 hover:border-[#D4AF37]"
+                      }`}
+                    >
+                      <img
+                        src={image.src}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full scale-[1.03] object-cover opacity-75 blur-[0.6px] transition duration-300 group-hover:scale-110 group-hover:opacity-100 group-hover:blur-0"
+                      />
+                    </button>
+                  ))}
+                  </div>
+                </div>
+              )}
             </motion.div>
 
             {/* PRODUCT INFO */}

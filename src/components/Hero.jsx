@@ -10,6 +10,8 @@ import boxFrame4 from "../assets/unboxing/box-frame-4.webp"
 import boxFrame5 from "../assets/unboxing/box-frame-5.webp"
 import bottleHommeImage from "../assets/bottle-homme.webp"
 import bottleFemmeImage from "../assets/bottle-femme.webp"
+import heroVideo from "../assets/yocana-hero-video.mp4"
+import heroPoster from "../assets/yocana-hero-poster.jpg"
 
 const fragrances = [
   {
@@ -34,6 +36,8 @@ const fragrances = [
 
 function Hero() {
   const sectionRef = useRef(null)
+  const heroVideoRef = useRef(null)
+  const [shouldPlayHeroVideo, setShouldPlayHeroVideo] = useState(false)
 
   const [windowWidth, setWindowWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 1200
@@ -44,6 +48,40 @@ function Hero() {
     window.addEventListener("resize", handleResize)
     return () => window.removeEventListener("resize", handleResize)
   }, [])
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+    const connection = navigator.connection
+    const hasDataSaver =
+      connection?.saveData ||
+      ["slow-2g", "2g"].includes(connection?.effectiveType)
+
+    setShouldPlayHeroVideo(!prefersReducedMotion && !hasDataSaver)
+  }, [])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    const video = heroVideoRef.current
+
+    if (!shouldPlayHeroVideo || !section || !video) return
+    if (!("IntersectionObserver" in window)) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        video.play().catch(() => {})
+      } else {
+        video.pause()
+      }
+    })
+
+    observer.observe(section)
+    return () => {
+      observer.disconnect()
+      video.pause()
+    }
+  }, [shouldPlayHeroVideo])
 
   const isSmallScreen = windowWidth < 1024
   const isMobileScreen = windowWidth < 640
@@ -254,6 +292,31 @@ function Hero() {
       className="relative h-[340vh] overflow-clip bg-[#030303]"
     >
       <div className="sticky top-0 h-screen overflow-hidden">
+        {shouldPlayHeroVideo ? (
+          <video
+            ref={heroVideoRef}
+            aria-hidden="true"
+            tabIndex={-1}
+            onError={() => setShouldPlayHeroVideo(false)}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster={heroPoster}
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[center_14%] opacity-40 lg:object-center lg:opacity-35"
+          >
+            <source src={heroVideo} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            src={heroPoster}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-[center_14%] opacity-40 lg:object-center lg:opacity-35"
+          />
+        )}
+
         {/* Luxury Atmosphere Glow (Static hardware-accelerated GPU layer, 0 CPU re-renders) */}
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-[60vw] w-[60vw] max-h-[650px] max-w-[650px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.18)_0%,rgba(8,125,255,0.08)_45%,transparent_70%)] blur-2xl sm:blur-3xl opacity-80" />
 

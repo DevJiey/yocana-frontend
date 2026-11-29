@@ -186,10 +186,6 @@ function Testimonials() {
           </div>
         </div>
 
-        {/* Temporary note */}
-        <p className="mt-6 text-center text-[8px] uppercase tracking-[0.22em] text-white/15">
-          Temporary testimonials for design preview.
-        </p>
       </div>
     </section>
   )
