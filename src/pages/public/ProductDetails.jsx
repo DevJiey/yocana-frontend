@@ -466,7 +466,7 @@ function ProductDetails() {
         }
       />
 
-      <main className="relative min-h-screen overflow-hidden bg-[#050505] px-4 pb-14 pt-20 sm:px-6 sm:pb-20 sm:pt-24 md:px-8 md:pb-24 md:pt-28">
+      <main className="relative min-h-screen overflow-hidden bg-[#050505] px-4 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 md:px-8 md:pb-24 md:pt-36">
         <GoldDustGalaxy />
         <div className="relative mx-auto max-w-7xl">
 
@@ -541,6 +541,15 @@ function ProductDetails() {
                       maximumFractionDigits: 2,
                     }
                   )}
+                </span>
+              </div>
+
+              <div className="mt-3 inline-flex max-w-full flex-col rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/[0.07] px-3 py-2 sm:mt-4 sm:px-4">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#D4AF37] sm:text-[10px]">
+                  3-Day Exclusive Sale
+                </span>
+                <span className="mt-1 text-[10px] text-white/75 sm:text-xs">
+                  5% off 1 bottle · 12% off any 2 bottles
                 </span>
               </div>
 

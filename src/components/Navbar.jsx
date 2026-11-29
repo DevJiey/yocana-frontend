@@ -20,6 +20,7 @@ import {
 
 import yocanaLogo from "../assets/yocana-logo-gold.webp"
 import CartDrawer from "./cart/CartDrawer"
+import AnnouncementBar from "./AnnouncementBar"
 import { getGuestCart } from "../utils/guestCart"
 
 function Navbar() {
@@ -371,13 +372,16 @@ function Navbar() {
 
   return (
     <>
-      <header
-        className={`fixed left-0 top-0 z-50 w-full border-b transition-all duration-300 ${
-          isScrolled
-            ? "border-white/10 bg-[#030303]/95 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl"
-            : "border-white/[0.06] bg-[#030303]/80 backdrop-blur-lg"
-        }`}
-      >
+      <div className="fixed left-0 top-0 z-50 w-full">
+        <AnnouncementBar />
+
+        <header
+          className={`w-full border-b transition-all duration-300 ${
+            isScrolled
+              ? "border-white/10 bg-[#030303]/95 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+              : "border-white/[0.06] bg-[#030303]/80 backdrop-blur-lg"
+          }`}
+        >
         {/* ================================= */}
         {/* MOBILE HEADER */}
         {/* ================================= */}
@@ -594,6 +598,7 @@ function Navbar() {
           </div>
         </div>
       </header>
+      </div>
 
       {/* ================================= */}
       {/* CART DRAWER */}

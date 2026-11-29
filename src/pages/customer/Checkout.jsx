@@ -337,7 +337,7 @@ function Checkout() {
                 message={loaderMessage}
             />
 
-            <main className="min-h-screen bg-[#050505] px-3.5 pb-14 pt-20 sm:px-6 sm:pb-20 sm:pt-24 md:px-8 md:pb-28 md:pt-28">
+            <main className="min-h-screen bg-[#050505] px-3.5 pb-14 pt-28 sm:px-6 sm:pb-20 sm:pt-32 md:px-8 md:pb-28 md:pt-36">
                 <div className="mx-auto max-w-7xl">
 
                     {/* BACK */}

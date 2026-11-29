@@ -33,7 +33,7 @@ const products = [
 function Shop() {
     return (
         <PublicLayout>
-            <main className="relative min-h-screen overflow-hidden bg-[#050505] px-5 pb-20 pt-28 md:px-8 md:pb-24 md:pt-32">
+            <main className="relative min-h-screen overflow-hidden bg-[#050505] px-5 pb-20 pt-36 md:px-8 md:pb-24 md:pt-40">
                 {/* Animated Gold Dust Galaxy Background */}
                 <GoldDustGalaxy />
 
@@ -170,6 +170,9 @@ function Shop() {
                                                     {product.price}
                                                 </span>
                                             </div>
+                                            <p className="mt-2 text-[8px] font-medium uppercase tracking-[0.08em] text-[#D4AF37]/90 sm:text-[10px] sm:tracking-[0.12em]">
+                                                5% off 1 bottle · 12% off any 2
+                                            </p>
                                         </div>
                                     </div>
                                 </Link>

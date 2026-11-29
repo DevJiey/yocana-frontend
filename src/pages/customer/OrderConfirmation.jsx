@@ -48,7 +48,7 @@ function OrderConfirmation() {
 
     return (
         <PublicLayout>
-            <main className="min-h-screen bg-[#050505] px-5 pb-20 pt-28 md:px-8 md:pb-28 md:pt-32">
+            <main className="min-h-screen bg-[#050505] px-5 pb-20 pt-36 md:px-8 md:pb-28 md:pt-40">
                 <div className="mx-auto max-w-3xl">
 
                     {/* SUCCESS */}

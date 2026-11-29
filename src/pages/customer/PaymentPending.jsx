@@ -187,7 +187,7 @@ function PaymentPending() {
     if (error || !payment) {
         return (
             <PublicLayout>
-                <main className="flex min-h-screen items-center justify-center bg-[#050505] px-5 pb-20 pt-24 md:px-8 md:pb-28 md:pt-28">
+                <main className="flex min-h-screen items-center justify-center bg-[#050505] px-5 pb-20 pt-32 md:px-8 md:pb-28 md:pt-36">
                     <div className="mx-auto max-w-md text-center">
                         <h1 className="mt-5 text-2xl text-white">
                             Payment unavailable
