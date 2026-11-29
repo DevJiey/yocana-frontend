@@ -72,9 +72,10 @@ function Checkout() {
         totalQuantity >= 2 || Number(cart.subtotal || 0) >= 3398
 
     const shippingFee = isFreeShipping ? 0 : 50
+    const discountAmount = Number(cart.discount_amount || 0)
 
     const estimatedTotal =
-        Number(cart.subtotal || 0) + shippingFee
+        Number(cart.subtotal || 0) + shippingFee - discountAmount
 
     const formatPrice = (value) =>
         Number(value || 0).toLocaleString(
@@ -752,6 +753,17 @@ function Checkout() {
                                             )}
                                         </span>
                                     </div>
+
+                                    {discountAmount > 0 && (
+                                        <div className="flex justify-between text-xs sm:text-sm">
+                                            <span className="text-[#D4AF37]">
+                                                3-Day Sale Discount
+                                            </span>
+                                            <span className="font-medium text-[#D4AF37]">
+                                                -₱{formatPrice(discountAmount)}
+                                            </span>
+                                        </div>
+                                    )}
 
                                     <div className="flex justify-between text-xs sm:text-sm">
                                         <span className="text-white/35">

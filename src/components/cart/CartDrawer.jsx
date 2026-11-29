@@ -757,6 +757,17 @@ function CartDrawer({
             {!loading &&
               cart.items.length > 0 && (
                 <div className="shrink-0 border-t border-white/10 bg-[#080808] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-6">
+                  {Number(cart.discount_amount || 0) > 0 && (
+                    <div className="mb-3 flex items-center justify-between text-[10px]">
+                      <span className="uppercase tracking-[0.12em] text-[#D4AF37]">
+                        3-Day Sale Savings
+                      </span>
+                      <span className="font-medium text-[#D4AF37]">
+                        -₱{formatPrice(cart.discount_amount)}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="flex items-end justify-between gap-5">
                     <div>
                       <p className="text-[7px] uppercase tracking-[0.2em] text-white/25">
@@ -772,7 +783,11 @@ function CartDrawer({
                     <p className="text-xl font-medium text-[#D4AF37]">
                       ₱
                       {formatPrice(
-                        cart.subtotal
+                        Math.max(
+                          0,
+                          Number(cart.subtotal || 0) -
+                            Number(cart.discount_amount || 0)
+                        )
                       )}
                     </p>
                   </div>

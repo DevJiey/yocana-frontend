@@ -1,6 +1,33 @@
 import { API_URL } from "../config/api"
 
 const GUEST_CART_KEY = "yocana_guest_cart"
+const SALE_START = new Date("2026-11-30T00:00:00+08:00").getTime()
+const SALE_END = new Date("2026-12-03T00:00:00+08:00").getTime()
+
+const getSaleDiscount = (items, now = Date.now()) => {
+  const active = now >= SALE_START && now < SALE_END
+  const bottlePrices = items.flatMap((item) =>
+    Array.from({ length: item.quantity }, () => item.price)
+  )
+
+  let discount = 0
+  if (active) {
+    for (let index = 0; index < bottlePrices.length; index += 2) {
+      const pairSubtotal =
+        bottlePrices[index] + (bottlePrices[index + 1] || 0)
+      const rate = index + 1 < bottlePrices.length ? 0.12 : 0.05
+      discount += Math.round((pairSubtotal * rate + Number.EPSILON) * 100) / 100
+    }
+  }
+
+  const subtotal = items.reduce((sum, item) => sum + item.item_subtotal, 0)
+
+  return {
+    promotion_active: active,
+    discount_amount: discount.toFixed(2),
+    discounted_subtotal: Math.max(0, subtotal - discount).toFixed(2),
+  }
+}
 
 const readRawGuestItems = () => {
   try {
@@ -41,11 +68,13 @@ export const getGuestCart = () => {
   const subtotal = items
     .reduce((sum, i) => sum + i.item_subtotal, 0)
     .toFixed(2)
+  const promotion = getSaleDiscount(items)
 
   return {
     items,
     total_items,
     subtotal,
+    ...promotion,
   }
 }
 
