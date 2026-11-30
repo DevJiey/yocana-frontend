@@ -644,16 +644,16 @@ function Checkout() {
                                                 GCash
                                             </option>
 
-                                            <option value="MAYA">
-                                                Maya
+                                            <option value="MAYA" disabled>
+                                                Maya (Coming Soon)
                                             </option>
 
-                                            <option value="CARD">
-                                                Credit / Debit Card
+                                            <option value="CARD" disabled>
+                                                Credit / Debit Card (Coming Soon)
                                             </option>
 
-                                            <option value="BANK">
-                                                Online Banking
+                                            <option value="BANK" disabled>
+                                                Online Banking (Coming Soon)
                                             </option>
                                         </select>
 
