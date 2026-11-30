@@ -324,9 +324,6 @@ function Hero() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(3,3,3,0.85)_90%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#030303] to-transparent" />
 
-        {/* Delicate Golden Grid lines (Desktop only to prevent mobile compositing penalty) */}
-        <div className="pointer-events-none absolute inset-0 hidden sm:block opacity-[0.05] [background-image:linear-gradient(rgba(212,175,55,.25)_1px,transparent_1px),linear-gradient(90deg,rgba(212,175,55,.25)_1px,transparent_1px)] [background-size:100px_100px]" />
-
         {/* =========================================================
             HEADER TITLE / INTRO (Scroll to Unbox)
             - Initial state: Pristine, centered, NO box.
@@ -356,28 +353,29 @@ function Hero() {
           >
             {/* 1. Base Tagline: Always softly shining on both desktop & mobile */}
             <span className="yocana-presence-shine inline-block">
-              Your Presence.
+              Your Presence
             </span>
             <span className="yocana-signature-shine mt-1.5 inline-block sm:mt-2.5">
-              Your Signature.
+              Your Signature
             </span>
 
-            {/* 2. Desktop White Light Spotlight (Ang mouse cursor mismo ang nagpapailaw sa text sa white kapag dumaan o naka-stop) */}
+            {/* 2. Desktop White Light Spotlight (Ang mouse cursor mismo ang nagpapailaw sa text sa white kapag dumaan o naka-stop)
+                Overlay extends 80px past the heading (with matching padding) so the glow is never clipped into a hard-edged box. */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden sm:flex flex-col items-center opacity-0 transition-opacity duration-200 group-hover/tagline:opacity-100"
+              className="pointer-events-none absolute -inset-20 p-20 hidden sm:flex flex-col items-center opacity-0 transition-opacity duration-300 group-hover/tagline:opacity-100"
               style={{
                 WebkitMaskImage:
-                  "radial-gradient(160px circle at var(--tagline-x, 50%) var(--tagline-y, 50%), black 0%, black 40%, transparent 100%)",
+                  "radial-gradient(160px circle at calc(var(--tagline-x, 50%) + 80px) calc(var(--tagline-y, 50%) + 80px), black 0%, black 35%, transparent 100%)",
                 maskImage:
-                  "radial-gradient(160px circle at var(--tagline-x, 50%) var(--tagline-y, 50%), black 0%, black 40%, transparent 100%)",
+                  "radial-gradient(160px circle at calc(var(--tagline-x, 50%) + 80px) calc(var(--tagline-y, 50%) + 80px), black 0%, black 35%, transparent 100%)",
               }}
             >
               <span className="text-white inline-block drop-shadow-[0_0_12px_rgba(255,255,255,0.9)]">
-                Your Presence.
+                Your Presence
               </span>
               <span className="text-white mt-1.5 inline-block sm:mt-2.5 drop-shadow-[0_0_14px_rgba(255,255,255,0.95)]">
-                Your Signature.
+                Your Signature
               </span>
             </div>
           </h1>

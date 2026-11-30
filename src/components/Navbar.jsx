@@ -258,24 +258,9 @@ function Navbar() {
   /* OPEN CART */
   /* ========================= */
 
+  // Guests can open the drawer too (it reads the guest cart);
+  // login is only required at checkout.
   const handleOpenCart = () => {
-    const token =
-      localStorage.getItem("yocana_token")
-
-    if (!token) {
-      setIsOpen(false)
-
-      navigate("/login", {
-        state: {
-          from:
-            location.pathname +
-            location.search,
-        },
-      })
-
-      return
-    }
-
     setIsOpen(false)
     setIsCartOpen(true)
   }

@@ -56,6 +56,12 @@ body {
   animation: shinePresenceSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: background-position;
   display: inline-block;
+  /* background-clip:text only paints inside the box; pad it so descenders (g)
+     and the last letter's overhang (e) aren't cut off, then cancel the layout shift */
+  padding-inline: 0.12em;
+  padding-bottom: 0.18em;
+  margin-inline: -0.12em;
+  margin-bottom: -0.18em;
 }
 
 .yocana-signature-shine {
@@ -79,5 +85,10 @@ body {
   animation: shineSignatureSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   will-change: background-position;
   display: inline-block;
+  /* same descender/overhang fix as .yocana-presence-shine */
+  padding-inline: 0.12em;
+  padding-bottom: 0.18em;
+  margin-inline: -0.12em;
+  margin-bottom: -0.18em;
 }
 
