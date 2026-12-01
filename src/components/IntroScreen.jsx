@@ -1,39 +1,32 @@
 import { useCallback, useEffect, useRef } from "react"
 import { motion } from "motion/react"
-import { FiArrowRight } from "react-icons/fi"
 
 import lotusImg from "../assets/intro-lotus.webp"
 import innerYImg from "../assets/intro-y.webp"
 import wordmarkImg from "../assets/intro-wordmark.webp"
 import fullLogoMask from "../assets/yocana-logo-gold.webp"
 
-const INTRO_DURATION_MS = 3750
+const INTRO_DURATION_MS = 3200
 
 function IntroScreen({ onComplete }) {
   const completedRef = useRef(false)
+  const previousOverflowRef = useRef("")
 
   const finishIntro = useCallback(() => {
     if (completedRef.current) return
     completedRef.current = true
+    document.body.style.overflow = previousOverflowRef.current
     onComplete?.()
   }, [onComplete])
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow
+    previousOverflowRef.current = document.body.style.overflow
     document.body.style.overflow = "hidden"
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        finishIntro()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
 
     const timer = setTimeout(finishIntro, INTRO_DURATION_MS)
 
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", handleKeyDown)
+      document.body.style.overflow = previousOverflowRef.current
       clearTimeout(timer)
     }
   }, [finishIntro])
@@ -41,9 +34,9 @@ function IntroScreen({ onComplete }) {
   return (
     <motion.div
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#0b0907]"
+      exit={{ opacity: 0 }}
+      transition={{ duration: 1.15, ease: [0.4, 0, 0.2, 1] }}
+      className="pointer-events-none fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-[#0b0907]"
       role="dialog"
       aria-label="YOCANA brand introduction"
     >
@@ -63,12 +56,12 @@ function IntroScreen({ onComplete }) {
           times: [0, 0.42, 1],
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="pointer-events-none absolute h-[340px] w-[340px] rounded-full bg-[radial-gradient(circle,rgba(232,188,64,0.38)_0%,rgba(212,175,55,0.14)_45%,transparent_74%)] sm:h-[480px] sm:w-[480px]"
+        className="pointer-events-none absolute h-[250px] w-[250px] rounded-full bg-[radial-gradient(circle,rgba(232,188,64,0.38)_0%,rgba(212,175,55,0.14)_45%,transparent_74%)] sm:h-[440px] sm:w-[440px]"
         style={{ willChange: "transform, opacity" }}
       />
 
       {/* Exact 860:693 aligned logo composition */}
-      <div className="relative z-10 aspect-[860/693] w-[230px] select-none sm:w-[300px] md:w-[340px]">
+      <div className="relative z-10 aspect-[860/693] w-[160px] select-none sm:w-[270px] md:w-[330px]">
         {/* Beat 1a: Static pre-blurred lotus layer fades out during rack-focus (zero per-frame blur cost) */}
         <motion.img
           src={lotusImg}
@@ -156,7 +149,7 @@ function IntroScreen({ onComplete }) {
           draggable="false"
         />
 
-        {/* Beat 5: Double metallic silver-gold diagonal light sweeps masked to the logo */}
+        {/* Beat 5: Single metallic silver-gold diagonal light sweep masked to the logo */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -173,46 +166,18 @@ function IntroScreen({ onComplete }) {
             initial={{ x: "-125%" }}
             animate={{ x: "125%" }}
             transition={{
-              duration: 0.78,
+              duration: 0.95,
               delay: 1.8,
               ease: [0.4, 0, 0.2, 1],
             }}
             className="absolute inset-0 h-full w-full"
             style={{
               background:
-                "linear-gradient(112deg, transparent 30%, rgba(255,255,255,0.4) 46%, rgba(255,255,255,0.88) 50%, rgba(255,236,170,0.45) 54%, transparent 70%)",
-              willChange: "transform",
-            }}
-          />
-
-          <motion.div
-            initial={{ x: "-125%" }}
-            animate={{ x: "125%" }}
-            transition={{
-              duration: 0.85,
-              delay: 2.52,
-              ease: [0.4, 0, 0.2, 1],
-            }}
-            className="absolute inset-0 h-full w-full"
-            style={{
-              background:
-                "linear-gradient(112deg, transparent 26%, rgba(255,255,255,0.5) 44%, rgba(255,255,255,0.96) 50%, rgba(255,236,170,0.55) 56%, transparent 74%)",
+                "linear-gradient(112deg, transparent 28%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.92) 50%, rgba(255,236,170,0.5) 55%, transparent 72%)",
               willChange: "transform",
             }}
           />
         </div>
-      </div>
-
-      {/* Subtle Skip button (no backdrop-blur over animated layers) */}
-      <div className="absolute bottom-6 right-5 z-20 sm:bottom-8 sm:right-8">
-        <button
-          type="button"
-          onClick={finishIntro}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#D4AF37]/30 bg-[#0b0907]/85 px-4 text-[10px] uppercase tracking-[0.26em] text-white/75 transition hover:border-[#D4AF37] hover:text-[#D4AF37]"
-        >
-          <span>Skip</span>
-          <FiArrowRight size={12} />
-        </button>
       </div>
     </motion.div>
   )

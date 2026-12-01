@@ -236,7 +236,7 @@ function Navbar() {
     return `relative text-[10px] uppercase tracking-[0.22em] transition duration-300 ${
       active
         ? "text-[#D4AF37]"
-        : "text-white/50 hover:text-white/80"
+        : "text-white/70 hover:text-white"
     }`
   }
 
@@ -361,17 +361,23 @@ function Navbar() {
         <AnnouncementBar />
 
         <header
-          className={`w-full border-b transition-all duration-300 ${
+          className={`relative w-full border-b transition-all duration-300 ${
             isScrolled
-              ? "border-white/10 bg-[#030303]/95 shadow-[0_8px_30px_rgba(0,0,0,0.35)] backdrop-blur-xl"
-              : "border-white/[0.06] bg-[#030303]/80 backdrop-blur-lg"
+              ? "border-white/[0.14] bg-[#080706]/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_12px_36px_rgba(0,0,0,0.45)] backdrop-blur-2xl backdrop-saturate-150"
+              : "border-white/[0.1] bg-white/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150"
           }`}
         >
+        {/* Subtle smoked-crystal specular sheen */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/[0.04] via-transparent to-[#D4AF37]/[0.05]"
+        />
+
         {/* ================================= */}
         {/* MOBILE HEADER */}
         {/* ================================= */}
 
-        <div className="relative mx-auto flex h-[68px] w-full items-center justify-between px-4 md:hidden">
+        <div className="relative z-10 mx-auto flex h-[68px] w-full items-center justify-between px-4 md:hidden">
 
           {/* LEFT - HAMBURGER */}
           <button
@@ -436,7 +442,7 @@ function Navbar() {
         {/* DESKTOP HEADER */}
         {/* ================================= */}
 
-        <div className="mx-auto hidden h-[72px] max-w-7xl items-center justify-between px-8 md:flex">
+        <div className="relative z-10 mx-auto hidden h-[72px] max-w-7xl items-center justify-between px-8 md:flex">
 
           {/* LOGO */}
           <button
@@ -477,7 +483,7 @@ function Navbar() {
               className={`relative text-[10px] uppercase tracking-[0.22em] transition duration-300 ${
                 isCollectionPage
                   ? "text-[#D4AF37]"
-                  : "text-white/50 hover:text-white/80"
+                  : "text-white/70 hover:text-white"
               }`}
             >
               Collection
@@ -527,7 +533,7 @@ function Navbar() {
         {/* ================================= */}
 
         <div
-          className={`overflow-hidden border-t border-white/[0.06] bg-[#050505] transition-all duration-500 md:hidden ${
+          className={`relative z-10 overflow-hidden border-t border-white/[0.08] bg-[#080706]/70 backdrop-blur-2xl backdrop-saturate-150 transition-all duration-500 md:hidden ${
             isOpen
               ? "max-h-[400px] opacity-100"
               : "max-h-0 border-transparent opacity-0"
