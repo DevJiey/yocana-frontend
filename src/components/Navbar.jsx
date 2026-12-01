@@ -410,7 +410,10 @@ function Navbar() {
             <img
               src={yocanaLogo}
               alt="YOCANA"
-              className="h-auto w-[68px] select-none object-contain"
+              width={320}
+              height={258}
+              decoding="async"
+              className="h-auto w-[64px] select-none object-contain"
               draggable="false"
             />
           </button>
@@ -447,7 +450,10 @@ function Navbar() {
             <img
               src={yocanaLogo}
               alt="YOCANA"
-              className="h-auto w-[82px] select-none object-contain"
+              width={320}
+              height={258}
+              decoding="async"
+              className="h-auto w-[76px] select-none object-contain"
               draggable="false"
             />
           </button>

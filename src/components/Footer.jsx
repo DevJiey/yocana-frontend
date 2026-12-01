@@ -4,6 +4,7 @@ import {
   motion,
 } from "motion/react"
 import GoldDustGalaxy from "./GoldDustGalaxy"
+import yocanaLogo from "../assets/yocana-logo-gold.webp"
 
 import {
   FiInstagram,
@@ -146,9 +147,16 @@ function Footer() {
 
             {/* BRAND */}
             <div>
-              <p className="text-lg font-semibold tracking-[0.32em] text-[#D4AF37]">
-                YOCANA
-              </p>
+              <img
+                src={yocanaLogo}
+                alt="YOCANA"
+                width={320}
+                height={258}
+                loading="lazy"
+                decoding="async"
+                className="h-auto w-[96px] select-none object-contain sm:w-[108px]"
+                draggable="false"
+              />
 
               <p className="mt-3 max-w-sm text-sm leading-6 text-white/30">
                 Fragrances created to become
