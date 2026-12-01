@@ -170,8 +170,15 @@ function SignatureCollection() {
                     </h3>
 
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5 sm:mt-2 sm:gap-2.5">
+                      <span className="text-[10px] font-medium text-white/40 line-through sm:text-xs">
+                        {product.originalPrice}
+                      </span>
                       <span className="text-xs font-semibold text-[#D4AF37] sm:text-base">
                         {product.price}
+                      </span>
+                      {/* Glass Discount Pill */}
+                      <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-1.5 py-0.5 text-[7px] font-semibold tracking-wider text-[#D4AF37] backdrop-blur-md shadow-[inset_0_1px_0_rgba(212,175,55,0.25)] sm:px-2.5 sm:text-[9px]">
+                        {product.discount}
                       </span>
                     </div>
 

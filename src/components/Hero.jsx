@@ -511,8 +511,12 @@ function Hero() {
               <h2 className="mt-2 text-2xl font-medium tracking-tight text-white lg:text-3xl">
                 POUR HOMME
               </h2>
-              <div className="mt-1 flex items-baseline gap-2">
+              <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                <span className="text-xs text-white/40 line-through">₱2,299</span>
                 <span className="text-base font-semibold text-[#D4AF37]">₱1,699</span>
+                <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[8px] font-semibold tracking-wider text-[#D4AF37]">
+                  SAVE ₱600
+                </span>
               </div>
               <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#D4AF37]">
                 Eau De Parfum · 50 ML
@@ -573,8 +577,12 @@ function Hero() {
               <h2 className="mt-2 text-2xl font-medium tracking-tight text-white lg:text-3xl">
                 POUR FEMME
               </h2>
-              <div className="mt-1 flex items-baseline justify-end gap-2">
+              <div className="mt-1 flex flex-wrap items-baseline justify-end gap-2">
+                <span className="text-xs text-white/40 line-through">₱2,299</span>
                 <span className="text-base font-semibold text-[#D4AF37]">₱1,699</span>
+                <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[8px] font-semibold tracking-wider text-[#D4AF37]">
+                  SAVE ₱600
+                </span>
               </div>
               <p className="mt-1 text-[9px] uppercase tracking-[0.2em] text-[#D4AF37]">
                 Eau De Parfum · 50 ML
@@ -610,8 +618,13 @@ function Hero() {
             <h3 className="mt-1 text-base font-medium text-white sm:text-lg">
               Pour Homme &amp; Pour Femme
             </h3>
-            <p className="mt-0.5 text-[11px] text-white/60">
-              <span className="font-semibold text-[#D4AF37]">₱1,699 each</span> · 50ml Eau De Parfum
+            <p className="mt-0.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-white/60">
+              <span className="text-[10px] text-white/40 line-through">₱2,299</span>
+              <span className="font-semibold text-[#D4AF37]">₱1,699 each</span>
+              <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-1.5 py-0.5 text-[8px] font-semibold tracking-wider text-[#D4AF37]">
+                SAVE ₱600
+              </span>
+              <span>· 50ml Eau De Parfum</span>
             </p>
             <div className="mt-2.5 flex items-center justify-center gap-2">
               <Link
@@ -645,8 +658,13 @@ function Hero() {
             Find your signature.
           </h2>
 
-          <p className="mt-2 text-xs text-white/60">
-            ₱3,398 for both · Free Nationwide Shipping
+          <p className="mt-2 flex flex-wrap items-center justify-center gap-1.5 text-xs text-white/60">
+            <span className="text-[11px] text-white/40 line-through">₱4,598</span>
+            <span className="font-semibold text-[#D4AF37]">₱3,398 for both</span>
+            <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-2 py-0.5 text-[8px] font-semibold tracking-wider text-[#D4AF37]">
+              SAVE ₱1,200
+            </span>
+            <span>· Free Nationwide Shipping</span>
           </p>
 
           <div className="mt-5 flex items-center justify-center">

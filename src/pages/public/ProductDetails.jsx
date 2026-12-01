@@ -615,18 +615,40 @@ function ProductDetails() {
                 {product.name}
               </h1>
 
-              <div className="mt-2.5 sm:mt-5 flex flex-wrap items-baseline gap-2 sm:gap-3">
-                <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-[#D4AF37]">
-                  ₱
-                  {Number(product.price || 1699).toLocaleString(
-                    "en-PH",
-                    {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    }
-                  )}
-                </span>
-              </div>
+              {(() => {
+                const curr = Number(product.price || 1699)
+                const orig = Number(product.original_price || 2299)
+                const saveDiff = Math.max(0, orig - curr)
+                const savePct = orig > 0 ? Math.round((saveDiff / orig) * 100) : 0
+
+                return (
+                  <div className="mt-2.5 sm:mt-5 flex flex-wrap items-baseline gap-2 sm:gap-3">
+                    {saveDiff > 0 && (
+                      <span className="text-xs sm:text-lg md:text-xl font-medium text-white/40 line-through">
+                        ₱
+                        {orig.toLocaleString("en-PH", {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2,
+                        })}
+                      </span>
+                    )}
+
+                    <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-[#D4AF37]">
+                      ₱
+                      {curr.toLocaleString("en-PH", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
+
+                    {saveDiff > 0 && (
+                      <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/15 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[8px] sm:text-[10px] font-semibold tracking-wider text-[#D4AF37]">
+                        SAVE ₱{saveDiff.toLocaleString("en-PH")} ({savePct}% OFF)
+                      </span>
+                    )}
+                  </div>
+                )
+              })()}
 
               <div className="mt-3 inline-flex max-w-full flex-col rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/[0.07] px-3 py-2 sm:mt-4 sm:px-4">
                 <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#D4AF37] sm:text-[10px]">
