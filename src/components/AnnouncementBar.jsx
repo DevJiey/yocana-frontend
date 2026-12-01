@@ -7,8 +7,8 @@ import { useEffect, useState } from "react"
  *  ─────────────────────────────────────────────── */
 
 // Hard-coded Philippine Standard Time (UTC+8)
-const EVENT_START = new Date("2026-11-30T00:00:00+08:00")
-const EVENT_END   = new Date("2026-12-03T00:00:00+08:00")
+const EVENT_START = new Date("2026-12-01T00:00:00+08:00")
+const EVENT_END   = new Date("2026-12-04T00:00:00+08:00")
 
 function pad(n) {
   return String(n).padStart(2, "0")

@@ -1,8 +1,8 @@
 import { API_URL } from "../config/api"
 
 const GUEST_CART_KEY = "yocana_guest_cart"
-const SALE_START = new Date("2026-11-30T00:00:00+08:00").getTime()
-const SALE_END = new Date("2026-12-03T00:00:00+08:00").getTime()
+const SALE_START = new Date("2026-12-01T00:00:00+08:00").getTime()
+const SALE_END = new Date("2026-12-04T00:00:00+08:00").getTime()
 
 const getSaleDiscount = (items, now = Date.now()) => {
   const active = now >= SALE_START && now < SALE_END
