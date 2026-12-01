@@ -20,6 +20,7 @@ import OrderDetails from "./pages/customer/OrderDetails"
 import PaymentPending from "./pages/customer/PaymentPending"
 import AdminDashboard from "./pages/admin/AdminDashboard"
 import LoadingScreen from "./components/LoadingScreen"
+import IntroScreen from "./components/IntroScreen"
 import ProtectedRoute from "./components/auth/ProtectedRoute"
 import ScrollToTop from "./components/common/ScrollToTop"
 import AdminPayments from "./pages/admin/AdminPayments"
@@ -31,21 +32,44 @@ import AdminProducts from "./pages/admin/AdminProducts"
 import AdminInventory from "./pages/admin/AdminInventory"
 import AdminReports from "./pages/admin/AdminReports"
 
+function getInitialEntryOverlay() {
+  if (typeof window === "undefined") return "loading"
+
+  const isAdminRoute = window.location.pathname.startsWith("/admin")
+  const prefersReducedMotion = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  ).matches
+
+  if (isAdminRoute || prefersReducedMotion) {
+    return "loading"
+  }
+
+  return "intro"
+}
+
 function App() {
-  const [isLoading, setIsLoading] = useState(true)
+  const [entryOverlay, setEntryOverlay] = useState(getInitialEntryOverlay)
 
   useEffect(() => {
+    if (entryOverlay !== "loading") return
+
     const timer = setTimeout(() => {
-      setIsLoading(false)
+      setEntryOverlay(null)
     }, 1700)
 
     return () => clearTimeout(timer)
-  }, [])
+  }, [entryOverlay])
 
   return (
     <>
-      <AnimatePresence>
-        {isLoading && <LoadingScreen />}
+      <AnimatePresence mode="wait">
+        {entryOverlay === "intro" && (
+          <IntroScreen
+            key="intro"
+            onComplete={() => setEntryOverlay(null)}
+          />
+        )}
+        {entryOverlay === "loading" && <LoadingScreen key="loading" />}
       </AnimatePresence>
 
       <BrowserRouter>
