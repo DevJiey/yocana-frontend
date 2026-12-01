@@ -15,7 +15,9 @@ body {
 
 /* ==========================================================================
    YOCANA LUXURY TAGLINE:
-   - Soft feathered ambient glow sweep on ALL screens (Desktop & Mobile)
+   - Alternating full color swap on ALL screens (Desktop & Mobile):
+     * "Your Presence": Silver -> Gold (Left to Right), then back to Silver
+     * "Your Signature": Gold -> Silver (Right to Left), then back to Gold
    - DESKTOP INTERACTIVE: Mouse cursor shines pure white spotlight directly over letters!
    ========================================================================== */
 
@@ -23,6 +25,11 @@ body {
   0% {
     background-position: 100% 0;
   }
+  38%,
+  50% {
+    background-position: 50% 0;
+  }
+  88%,
   100% {
     background-position: 0% 0;
   }
@@ -32,6 +39,11 @@ body {
   0% {
     background-position: 0% 0;
   }
+  38%,
+  50% {
+    background-position: 50% 0;
+  }
+  88%,
   100% {
     background-position: 100% 0;
   }
@@ -39,21 +51,23 @@ body {
 
 .yocana-presence-shine {
   background: linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.55) 30%,
-    rgba(255, 255, 255, 0.95) 46%,
-    #ffffff 50%,
-    rgba(255, 255, 255, 0.95) 54%,
-    rgba(255, 255, 255, 0.55) 70%,
-    rgba(255, 255, 255, 0.55) 100%
+    105deg,
+    rgba(228, 232, 238, 0.66) 0%,
+    rgba(228, 232, 238, 0.66) 20%,
+    rgba(225, 206, 146, 0.84) 29%,
+    #d4af37 38%,
+    #d4af37 62%,
+    rgba(225, 206, 146, 0.84) 71%,
+    rgba(228, 232, 238, 0.66) 80%,
+    rgba(228, 232, 238, 0.66) 100%
   );
-  background-size: 300% 100%;
+  background-size: 600% 100%;
+  background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: shinePresenceSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: shinePresenceSweep 7.2s ease-in-out infinite;
   will-change: background-position;
   display: inline-block;
   /* background-clip:text only paints inside the box; pad it so descenders (g)
@@ -66,23 +80,23 @@ body {
 
 .yocana-signature-shine {
   background: linear-gradient(
-    115deg,
-    #c49726 0%,
-    #c49726 30%,
-    #f3c64f 43%,
-    #ffe28a 48%,
-    #ffffff 50%,
-    #ffe28a 52%,
-    #f3c64f 57%,
-    #c49726 70%,
-    #c49726 100%
+    105deg,
+    #d4af37 0%,
+    #d4af37 20%,
+    rgba(225, 206, 146, 0.84) 29%,
+    rgba(228, 232, 238, 0.66) 38%,
+    rgba(228, 232, 238, 0.66) 62%,
+    rgba(225, 206, 146, 0.84) 71%,
+    #d4af37 80%,
+    #d4af37 100%
   );
-  background-size: 300% 100%;
+  background-size: 600% 100%;
+  background-position: 0% 0;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: shineSignatureSweep 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: shineSignatureSweep 7.2s ease-in-out infinite;
   will-change: background-position;
   display: inline-block;
   /* same descender/overhang fix as .yocana-presence-shine */
@@ -90,5 +104,12 @@ body {
   padding-bottom: 0.18em;
   margin-inline: -0.12em;
   margin-bottom: -0.18em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yocana-presence-shine,
+  .yocana-signature-shine {
+    animation: none;
+  }
 }
 
