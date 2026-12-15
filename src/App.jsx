@@ -33,6 +33,7 @@ import AdminReturnRequests from "./pages/admin/AdminReturnRequests"
 import AdminProducts from "./pages/admin/AdminProducts"
 import AdminInventory from "./pages/admin/AdminInventory"
 import AdminReports from "./pages/admin/AdminReports"
+import AdminReviews from "./pages/admin/AdminReviews"
 
 function getInitialEntryOverlay() {
   if (typeof window === "undefined") return "loading"
@@ -248,6 +249,15 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["admin"]}>
                 <AdminInventory />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/reviews"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <AdminReviews />
               </ProtectedRoute>
             }
           />

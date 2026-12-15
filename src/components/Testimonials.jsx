@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import {
   FiStar,
@@ -9,7 +9,13 @@ import {
   FiThumbsUp,
 } from "react-icons/fi"
 import GoldDustGalaxy from "./GoldDustGalaxy"
-import { INITIAL_REVIEWS, getReviewStats } from "../data/reviews"
+import { API_URL } from "../config/api"
+import {
+  INITIAL_REVIEWS,
+  compressReviewPhoto,
+  fetchApprovedReviews,
+  getReviewStats,
+} from "../data/reviews"
 
 const FILTERS = [
   { id: "all", label: "All reviews" },
@@ -37,6 +43,7 @@ function StarRow({ rating = 5, size = 13 }) {
 }
 
 function Testimonials() {
+  const [reviews, setReviews] = useState(INITIAL_REVIEWS)
   const [activeFilter, setActiveFilter] = useState("all")
   const [showAllTextReviews, setShowAllTextReviews] = useState(false)
   const [helpfulVotes, setHelpfulVotes] = useState({})
@@ -49,29 +56,41 @@ function Testimonials() {
   const [hoverRating, setHoverRating] = useState(0)
   const [reviewText, setReviewText] = useState("")
   const [reviewPhotoPreview, setReviewPhotoPreview] = useState("")
+  const [submittingReview, setSubmittingReview] = useState(false)
+  const [submitError, setSubmitError] = useState("")
   const [reviewSubmitted, setReviewSubmitted] = useState(false)
 
-  const stats = useMemo(() => getReviewStats(INITIAL_REVIEWS), [])
+  useEffect(() => {
+    let active = true
+    fetchApprovedReviews().then((loaded) => {
+      if (active) setReviews(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const stats = useMemo(() => getReviewStats(reviews), [reviews])
 
   const filteredReviews = useMemo(() => {
     if (activeFilter === "photos") {
-      return INITIAL_REVIEWS.filter((r) => Boolean(r.photo))
+      return reviews.filter((r) => Boolean(r.photo))
     }
     if (activeFilter === "homme") {
-      return INITIAL_REVIEWS.filter(
+      return reviews.filter(
         (r) => r.productSlug === "homme" || r.productSlug === "both"
       )
     }
     if (activeFilter === "femme") {
-      return INITIAL_REVIEWS.filter(
+      return reviews.filter(
         (r) => r.productSlug === "femme" || r.productSlug === "both"
       )
     }
-    return INITIAL_REVIEWS
-  }, [activeFilter])
+    return reviews
+  }, [activeFilter, reviews])
 
   const photoReviews = useMemo(
-    () => filteredReviews.filter((r) => Boolean(r.photo)),
+    () => filteredReviews.filter((r) => Boolean(r.photo)).slice(0, 6),
     [filteredReviews]
   )
 
@@ -80,28 +99,77 @@ function Testimonials() {
     [filteredReviews]
   )
 
-  const visibleTextReviews = showAllTextReviews
-    ? textReviews
-    : textReviews.slice(0, 3)
+  const toggleHelpful = async (review) => {
+    const alreadyVoted = Boolean(helpfulVotes[review.id])
+    if (alreadyVoted) return
 
-  const toggleHelpful = (id) => {
     setHelpfulVotes((prev) => ({
       ...prev,
-      [id]: !prev[id],
+      [review.id]: true,
     }))
+
+    if (review.dbId) {
+      try {
+        await fetch(`${API_URL}/api/reviews/${review.dbId}/helpful`, {
+          method: "POST",
+        })
+      } catch {
+        // Optimistic UI stays intact
+      }
+    }
   }
 
-  const handlePhotoChange = (event) => {
+  const handlePhotoChange = async (event) => {
     const file = event.target.files?.[0]
     if (!file) return
-    const url = URL.createObjectURL(file)
-    setReviewPhotoPreview(url)
+    try {
+      setSubmitError("")
+      const compressed = await compressReviewPhoto(file)
+      setReviewPhotoPreview(compressed)
+    } catch (err) {
+      setSubmitError(err.message || "Could not process selected photo.")
+    }
   }
 
-  const handleSubmitReview = (event) => {
+  const handleSubmitReview = async (event) => {
     event.preventDefault()
     if (!reviewName.trim() || !reviewText.trim()) return
-    setReviewSubmitted(true)
+
+    try {
+      setSubmittingReview(true)
+      setSubmitError("")
+
+      const token = localStorage.getItem("yocana_token")
+      const headers = {
+        "Content-Type": "application/json",
+      }
+      if (token) {
+        headers.Authorization = `Bearer ${token}`
+      }
+
+      const response = await fetch(`${API_URL}/api/reviews`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          customer_name: reviewName.trim(),
+          product_name: reviewProduct,
+          rating: reviewRating,
+          review_text: reviewText.trim(),
+          photo_data: reviewPhotoPreview || null,
+        }),
+      })
+
+      const data = await response.json()
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to submit review right now.")
+      }
+
+      setReviewSubmitted(true)
+    } catch (err) {
+      setSubmitError(err.message || "Unable to submit review right now.")
+    } finally {
+      setSubmittingReview(false)
+    }
   }
 
   const resetModal = () => {
@@ -113,6 +181,7 @@ function Testimonials() {
       setHoverRating(0)
       setReviewText("")
       setReviewPhotoPreview("")
+      setSubmitError("")
       setReviewSubmitted(false)
     }, 250)
   }
@@ -166,28 +235,30 @@ function Testimonials() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.55 }}
-          className="rounded-2xl border border-white/[0.09] bg-[#0b0b0b]/85 p-5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)] backdrop-blur-xl sm:p-7 md:p-8"
+          className="rounded-2xl border border-white/[0.09] bg-[#0b0b0b]/85 p-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)] backdrop-blur-xl sm:p-7 md:p-8"
         >
-          <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[170px_1fr_240px] md:gap-8">
+          <div className="grid grid-cols-1 items-center gap-4 sm:gap-6 md:grid-cols-[170px_1fr_240px] md:gap-8">
             {/* Overall Score */}
-            <div className="flex flex-col items-start">
-              <p className="text-5xl font-semibold tracking-tight text-white sm:text-6xl">
-                {stats.average.toFixed(1)}
-              </p>
-              <div className="mt-2.5">
-                <StarRow rating={stats.average} size={15} />
+            <div className="flex items-center justify-between gap-4 md:flex-col md:items-start">
+              <div>
+                <p className="text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
+                  {stats.average.toFixed(1)}
+                </p>
+                <div className="mt-1.5 sm:mt-2.5">
+                  <StarRow rating={stats.average} size={13} />
+                </div>
               </div>
-              <p className="mt-2 text-[11px] text-white/40">
+              <p className="text-right text-[11px] text-white/40 md:mt-2 md:text-left">
                 Based on {stats.total} verified reviews
               </p>
             </div>
 
             {/* 5-to-1 Breakdown Bars */}
-            <div className="space-y-2">
+            <div className="space-y-1.5 sm:space-y-2">
               {stats.breakdown.map((row) => (
                 <div
                   key={row.star}
-                  className="grid grid-cols-[28px_1fr_36px] items-center gap-3 text-[11px]"
+                  className="grid grid-cols-[26px_1fr_34px] items-center gap-2.5 text-[10px] sm:gap-3 sm:text-[11px]"
                 >
                   <span className="flex items-center gap-1 font-medium text-white/60">
                     {row.star}
@@ -207,27 +278,27 @@ function Testimonials() {
             </div>
 
             {/* Signature Breakdown Pills */}
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-2.5">
               <button
                 type="button"
                 onClick={() =>
                   setActiveFilter((prev) => (prev === "homme" ? "all" : "homme"))
                 }
-                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
+                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition sm:px-4 sm:py-3 ${
                   activeFilter === "homme"
                     ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.08]"
                     : "border-white/[0.08] bg-white/[0.02] hover:border-[#D4AF37]/30"
                 }`}
               >
-                <div>
-                  <p className="text-[8px] uppercase tracking-[0.22em] text-[#D4AF37]/80">
+                <div className="min-w-0">
+                  <p className="text-[7px] uppercase tracking-[0.2em] text-[#D4AF37]/80 sm:text-[8px]">
                     Signature 01
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-white">
+                  <p className="mt-0.5 truncate text-[11px] font-semibold text-white sm:text-xs">
                     Pour Homme
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-white">
+                <span className="ml-1.5 inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-white sm:gap-1 sm:text-xs">
                   <span className="text-[#D4AF37]">★</span>
                   {stats.homme.average.toFixed(1)}
                 </span>
@@ -238,21 +309,21 @@ function Testimonials() {
                 onClick={() =>
                   setActiveFilter((prev) => (prev === "femme" ? "all" : "femme"))
                 }
-                className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
+                className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition sm:px-4 sm:py-3 ${
                   activeFilter === "femme"
                     ? "border-[#D4AF37]/50 bg-[#D4AF37]/[0.08]"
                     : "border-white/[0.08] bg-white/[0.02] hover:border-[#D4AF37]/30"
                 }`}
               >
-                <div>
-                  <p className="text-[8px] uppercase tracking-[0.22em] text-[#D4AF37]/80">
+                <div className="min-w-0">
+                  <p className="text-[7px] uppercase tracking-[0.2em] text-[#D4AF37]/80 sm:text-[8px]">
                     Signature 02
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-white">
+                  <p className="mt-0.5 truncate text-[11px] font-semibold text-white sm:text-xs">
                     Pour Femme
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-white">
+                <span className="ml-1.5 inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-white sm:gap-1 sm:text-xs">
                   <span className="text-[#D4AF37]">★</span>
                   {stats.femme.average.toFixed(1)}
                 </span>
@@ -262,7 +333,7 @@ function Testimonials() {
         </motion.div>
 
         {/* FILTER PILLS */}
-        <div className="mt-7 flex flex-wrap items-center gap-2">
+        <div className="-mx-5 mt-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-7 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {FILTERS.map((filter) => {
             const active = activeFilter === filter.id
             return (
@@ -273,7 +344,7 @@ function Testimonials() {
                   setActiveFilter(filter.id)
                   setShowAllTextReviews(false)
                 }}
-                className={`rounded-full px-4 py-1.5 text-[11px] font-medium transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-medium transition sm:px-4 ${
                   active
                     ? "bg-[#D4AF37] text-[#050505] shadow-[0_4px_16px_rgba(212,175,55,0.25)]"
                     : "border border-white/10 bg-white/[0.02] text-white/60 hover:border-[#D4AF37]/40 hover:text-white"
@@ -285,96 +356,232 @@ function Testimonials() {
           })}
         </div>
 
-        {/* PHOTO REVIEW CARDS (TOP 3-COLUMN GRID) */}
+        {/* PHOTO REVIEW CARDS (SLOW AUTO-GLIDE ON MOBILE, 3-COL GRID ON DESKTOP) */}
         {photoReviews.length > 0 && (
-          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {photoReviews.map((review) => {
-              const voted = Boolean(helpfulVotes[review.id])
-              const count = (review.helpfulCount || 0) + (voted ? 1 : 0)
+          <div className="mt-5 sm:mt-6">
+            {/* Mobile slow auto-scrolling marquee */}
+            <div className="-mx-5 overflow-hidden px-0 pb-1 md:hidden">
+              <div className={photoReviews.length > 1 ? "yocana-marquee-track" : "flex justify-center px-5"}>
+                {(photoReviews.length > 1
+                  ? [...photoReviews, ...photoReviews]
+                  : photoReviews
+                ).map((review, idx) => {
+                  const voted = Boolean(helpfulVotes[review.id])
+                  const count = (review.helpfulCount || 0) + (voted ? 1 : 0)
 
-              return (
-                <motion.article
-                  key={review.id}
-                  layout
-                  initial={{ opacity: 0, y: 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45 }}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0c0c]/90 backdrop-blur-xl transition hover:border-[#D4AF37]/30"
-                >
-                  {/* Customer Photo Area */}
-                  <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#12110e]">
-                    <img
-                      src={review.photo}
-                      alt={`${review.name} wearing YOCANA ${review.product}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-center opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c0c0c] via-transparent to-black/35" />
+                  return (
+                    <article
+                      key={`${review.id}-m-${idx}`}
+                      className="mr-3.5 flex w-[74vw] max-w-[275px] shrink-0 flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0c0c]/90 backdrop-blur-xl"
+                    >
+                      <div className="relative aspect-[4/3.1] w-full overflow-hidden bg-[#12110e]">
+                        <img
+                          src={review.photo}
+                          alt={`${review.name} wearing YOCANA ${review.product}`}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-center opacity-85"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c0c0c] via-transparent to-black/35" />
+                        <span className="absolute left-3 top-3 rounded-full border border-[#D4AF37]/40 bg-black/65 px-2.5 py-0.5 text-[7.5px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] backdrop-blur-md">
+                          {review.product}
+                        </span>
+                        {review.extraPhotos > 0 && (
+                          <span className="absolute bottom-2.5 right-2.5 rounded-full border border-white/15 bg-black/75 px-2 py-0.5 text-[8.5px] font-medium text-white/90 backdrop-blur-md">
+                            +{review.extraPhotos} photos
+                          </span>
+                        )}
+                      </div>
 
-                    {/* Top-Left Product Pill */}
-                    <span className="absolute left-3.5 top-3.5 rounded-full border border-[#D4AF37]/40 bg-black/65 px-2.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] backdrop-blur-md">
-                      {review.product}
-                    </span>
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <div>
+                          <StarRow rating={review.rating} size={11} />
+                          <p className="mt-2.5 font-serif text-xs italic leading-5 text-white/85">
+                            “{review.text}”
+                          </p>
+                        </div>
 
-                    {/* Optional Extra Photos Pill */}
-                    {review.extraPhotos > 0 && (
-                      <span className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[9px] font-medium text-white/90 backdrop-blur-md">
-                        +{review.extraPhotos} photos
+                        <div className="mt-4 flex items-end justify-between gap-2 border-t border-white/[0.08] pt-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-white">
+                              {review.name}
+                            </p>
+                            <p className="mt-0.5 truncate text-[9.5px] text-white/40">
+                              ✓ {review.verifiedLabel} · {review.date}
+                            </p>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleHelpful(review)}
+                            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[9.5px] transition ${
+                              voted
+                                ? "border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]"
+                                : "border-white/10 bg-white/[0.02] text-white/50"
+                            }`}
+                          >
+                            <FiThumbsUp size={10} />
+                            <span>Helpful{count > 0 ? ` (${count})` : ""}</span>
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Desktop 3-column grid */}
+            <div className="hidden md:grid md:grid-cols-3 md:gap-5">
+              {photoReviews.map((review) => {
+                const voted = Boolean(helpfulVotes[review.id])
+                const count = (review.helpfulCount || 0) + (voted ? 1 : 0)
+
+                return (
+                  <motion.article
+                    key={review.id}
+                    layout
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45 }}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.09] bg-[#0c0c0c]/90 backdrop-blur-xl transition hover:border-[#D4AF37]/30"
+                  >
+                    <div className="relative aspect-[4/4.2] w-full overflow-hidden bg-[#12110e]">
+                      <img
+                        src={review.photo}
+                        alt={`${review.name} wearing YOCANA ${review.product}`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover object-center opacity-85 transition duration-500 group-hover:scale-105 group-hover:opacity-100"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0c0c0c] via-transparent to-black/35" />
+
+                      <span className="absolute left-3.5 top-3.5 rounded-full border border-[#D4AF37]/40 bg-black/65 px-2.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37] backdrop-blur-md">
+                        {review.product}
                       </span>
-                    )}
-                  </div>
 
-                  {/* Card Body */}
-                  <div className="flex flex-1 flex-col justify-between p-5">
-                    <div>
-                      <StarRow rating={review.rating} size={12} />
-                      <p className="mt-3.5 font-serif text-sm italic leading-6 text-white/85 sm:text-[15px]">
-                        “{review.text}”
-                      </p>
+                      {review.extraPhotos > 0 && (
+                        <span className="absolute bottom-3 right-3 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[9px] font-medium text-white/90 backdrop-blur-md">
+                          +{review.extraPhotos} photos
+                        </span>
+                      )}
                     </div>
 
-                    <div className="mt-5 flex items-end justify-between gap-3 border-t border-white/[0.08] pt-4">
+                    <div className="flex flex-1 flex-col justify-between p-5">
                       <div>
-                        <p className="text-xs font-semibold text-white">
-                          {review.name}
-                        </p>
-                        <p className="mt-0.5 text-[10px] text-white/40">
-                          ✓ {review.verifiedLabel} · {review.date}
+                        <StarRow rating={review.rating} size={12} />
+                        <p className="mt-3.5 font-serif text-[15px] italic leading-6 text-white/85">
+                          “{review.text}”
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => toggleHelpful(review.id)}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] transition ${
-                          voted
-                            ? "border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]"
-                            : "border-white/10 bg-white/[0.02] text-white/50 hover:border-white/25 hover:text-white/80"
-                        }`}
-                      >
-                        <FiThumbsUp size={10} />
-                        <span>Helpful{count > 0 ? ` (${count})` : ""}</span>
-                      </button>
+                      <div className="mt-5 flex items-end justify-between gap-3 border-t border-white/[0.08] pt-4">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-white">
+                            {review.name}
+                          </p>
+                          <p className="mt-0.5 truncate text-[10px] text-white/40">
+                            ✓ {review.verifiedLabel} · {review.date}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => toggleHelpful(review)}
+                          className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] transition ${
+                            voted
+                              ? "border-[#D4AF37]/50 bg-[#D4AF37]/15 text-[#D4AF37]"
+                              : "border-white/10 bg-white/[0.02] text-white/50 hover:border-white/25 hover:text-white/80"
+                          }`}
+                        >
+                          <FiThumbsUp size={10} />
+                          <span>Helpful{count > 0 ? ` (${count})` : ""}</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </motion.article>
-              )
-            })}
+                  </motion.article>
+                )
+              })}
+            </div>
           </div>
         )}
 
-        {/* MORE FROM OUR CUSTOMERS (TEXT CARDS) */}
-        {visibleTextReviews.length > 0 && (
-          <div className="mt-10">
-            <p className="mb-4 text-[9px] font-semibold uppercase tracking-[0.3em] text-[#D4AF37]/90">
+        {/* MORE FROM OUR CUSTOMERS (SLOW AUTO-GLIDE ON MOBILE, 3-COL GRID ON DESKTOP) */}
+        {textReviews.length > 0 && (
+          <div className="mt-8 md:mt-10">
+            <p className="mb-3 text-[8.5px] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]/90 md:mb-4 md:text-[9px] md:tracking-[0.3em]">
               More From Our Customers
             </p>
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {visibleTextReviews.map((review) => {
+            {/* Mobile slow auto-scrolling marquee */}
+            <div className="-mx-5 overflow-hidden px-0 pb-1 md:hidden">
+              <div className={textReviews.length > 1 ? "yocana-marquee-track-slow" : "flex justify-center px-5"}>
+                {(textReviews.length > 1
+                  ? [...textReviews, ...textReviews]
+                  : textReviews
+                ).map((review, idx) => {
+                  const isFeatured = Boolean(review.featured)
+                  return (
+                    <article
+                      key={`${review.id}-tm-${idx}`}
+                      className={`mr-3.5 flex w-[76vw] max-w-[285px] shrink-0 flex-col justify-between rounded-2xl border p-4 backdrop-blur-xl ${
+                        isFeatured
+                          ? "border-[#D4AF37]/40 bg-gradient-to-b from-[#D4AF37]/[0.09] via-[#131008] to-[#0b0b0b]"
+                          : "border-white/[0.09] bg-[#0c0c0c]/90"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <StarRow rating={review.rating} size={11} />
+                          {isFeatured ? (
+                            <span className="rounded-full bg-[#D4AF37] px-2.5 py-0.5 text-[7.5px] font-bold uppercase tracking-[0.18em] text-[#050505]">
+                              Featured
+                            </span>
+                          ) : (
+                            <span className="rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/[0.06] px-2.5 py-0.5 text-[7.5px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                              {review.product}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="mt-3 font-serif text-xs italic leading-5 text-white/85">
+                          “{review.text}”
+                        </p>
+
+                        {review.reply && (
+                          <div className="mt-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-2.5">
+                            <p className="text-[7.5px] font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
+                              {review.reply.author}
+                            </p>
+                            <p className="mt-1 text-[10.5px] leading-4 text-white/60">
+                              {review.reply.text}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-4 border-t border-white/[0.08] pt-3">
+                        <p className="text-xs font-semibold text-white">
+                          {review.name}
+                        </p>
+                        <p className="mt-0.5 text-[9.5px] text-white/40">
+                          ✓ {review.verifiedLabel}
+                          {!review.verifiedLabel.includes("·") && ` · ${review.date}`}
+                        </p>
+                      </div>
+                    </article>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Desktop 3-column grid */}
+            <div className="hidden md:grid md:grid-cols-3 md:gap-5">
+              {textReviews.map((review, index) => {
                 const isFeatured = Boolean(review.featured)
+                if (!showAllTextReviews && index >= 3) return null
+
                 return (
                   <motion.article
                     key={review.id}
@@ -435,7 +642,7 @@ function Testimonials() {
             </div>
 
             {textReviews.length > 3 && (
-              <div className="mt-8 flex justify-center">
+              <div className="mt-8 hidden justify-center md:flex">
                 <button
                   type="button"
                   onClick={() => setShowAllTextReviews((prev) => !prev)}
@@ -619,11 +826,18 @@ function Testimonials() {
                     )}
                   </div>
 
+                  {submitError && (
+                    <p className="rounded-lg border border-red-500/25 bg-red-500/10 px-3 py-2 text-xs text-red-400">
+                      {submitError}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="mt-2 w-full rounded-full bg-[#D4AF37] py-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#E1C35B]"
+                    disabled={submittingReview}
+                    className="mt-2 w-full rounded-full bg-[#D4AF37] py-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#E1C35B] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Submit Review
+                    {submittingReview ? "Submitting..." : "Submit Review"}
                   </button>
                 </form>
               )}

@@ -1,6 +1,7 @@
+import { API_URL } from "../config/api"
 import hommeReview1 from "../assets/reviews/homme-review-1.jpg"
 import hommeReview2 from "../assets/reviews/homme-review-2.jpg"
-import femmeCampaign1 from "../assets/femme-campaign-1.webp"
+import femmeReview1 from "../assets/reviews/femme-review-1.jpg"
 
 export const INITIAL_REVIEWS = [
   {
@@ -19,7 +20,7 @@ export const INITIAL_REVIEWS = [
   },
   {
     id: "rev-2",
-    name: "Clarisse M.",
+    name: "Kyla V.",
     product: "Pour Femme",
     productSlug: "femme",
     rating: 5,
@@ -27,8 +28,8 @@ export const INITIAL_REVIEWS = [
     verified: true,
     verifiedLabel: "Verified buyer",
     text: "Ang bango at sobrang classy ng dry-down! Even after 8 hours sa office, amoy pa rin siya sa damit. Packaging feels like a luxury designer bottle.",
-    photo: femmeCampaign1,
-    extraPhotos: 2,
+    photo: femmeReview1,
+    extraPhotos: 0,
     helpfulCount: 19,
   },
   {
@@ -175,9 +176,88 @@ export function getReviewStats(reviews = INITIAL_REVIEWS) {
   }
 }
 
-export function getProductReviewSummary(productName = "") {
+export function formatReviewDate(value) {
+  if (!value) return "Recent"
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return String(value)
+  return parsed.toLocaleDateString("en-PH", {
+    month: "short",
+    year: "numeric",
+  })
+}
+
+export function normalizeApiReview(row) {
+  return {
+    id: `db-${row.id}`,
+    dbId: row.id,
+    name: row.customer_name,
+    product: row.product_name || "Pour Homme",
+    productSlug: row.product_slug || "homme",
+    rating: Number(row.rating || 5),
+    date: formatReviewDate(row.created_at),
+    verified: Boolean(row.verified),
+    verifiedLabel: row.verified
+      ? row.product_slug === "both"
+        ? "Verified buyer · The Signature Duo"
+        : "Verified buyer"
+      : "YOCANA Customer",
+    featured: Boolean(row.is_featured),
+    text: row.review_text,
+    photo: row.photo_data || "",
+    extraPhotos: 0,
+    reply: row.admin_reply
+      ? {
+          author: "REPLY FROM YOCANA",
+          text: row.admin_reply,
+        }
+      : null,
+    helpfulCount: Number(row.helpful_count || 0),
+  }
+}
+
+export async function fetchApprovedReviews() {
+  try {
+    const response = await fetch(`${API_URL}/api/reviews`)
+    if (!response.ok) return INITIAL_REVIEWS
+    const data = await response.json()
+    if (!data.success || !Array.isArray(data.reviews)) {
+      return INITIAL_REVIEWS
+    }
+    const liveReviews = data.reviews.map(normalizeApiReview)
+    return [...liveReviews, ...INITIAL_REVIEWS]
+  } catch {
+    return INITIAL_REVIEWS
+  }
+}
+
+export function compressReviewPhoto(file, maxWidth = 900, quality = 0.78) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error("Unable to read image file"))
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error("Invalid image file"))
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / img.width)
+        const canvas = document.createElement("canvas")
+        canvas.width = Math.round(img.width * scale)
+        canvas.height = Math.round(img.height * scale)
+        const ctx = canvas.getContext("2d")
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve(canvas.toDataURL("image/jpeg", quality))
+      }
+      img.src = reader.result
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
+export function getProductReviewSummary(
+  productName = "",
+  reviews = INITIAL_REVIEWS
+) {
   const lower = productName.toLowerCase()
-  const stats = getReviewStats(INITIAL_REVIEWS)
+  const stats = getReviewStats(reviews)
 
   if (lower.includes("femme")) {
     return {
@@ -185,7 +265,7 @@ export function getProductReviewSummary(productName = "") {
       label: "Pour Femme",
       average: stats.femme.average,
       count: stats.femme.count,
-      reviews: INITIAL_REVIEWS.filter(
+      reviews: reviews.filter(
         (r) => r.productSlug === "femme" || r.productSlug === "both"
       ),
     }
@@ -196,7 +276,7 @@ export function getProductReviewSummary(productName = "") {
     label: "Pour Homme",
     average: stats.homme.average,
     count: stats.homme.count,
-    reviews: INITIAL_REVIEWS.filter(
+    reviews: reviews.filter(
       (r) => r.productSlug === "homme" || r.productSlug === "both"
     ),
   }

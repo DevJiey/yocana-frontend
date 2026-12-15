@@ -122,9 +122,41 @@ body {
   margin-bottom: -0.18em;
 }
 
+@keyframes yocanaSlowMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.yocana-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: yocanaSlowMarquee 36s linear infinite;
+  will-change: transform;
+}
+
+.yocana-marquee-track-slow {
+  display: flex;
+  width: max-content;
+  animation: yocanaSlowMarquee 44s linear infinite;
+  will-change: transform;
+}
+
+.yocana-marquee-track:hover,
+.yocana-marquee-track:active,
+.yocana-marquee-track-slow:hover,
+.yocana-marquee-track-slow:active {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .yocana-presence-shine,
-  .yocana-signature-shine {
+  .yocana-signature-shine,
+  .yocana-marquee-track,
+  .yocana-marquee-track-slow {
     animation: none;
   }
 }

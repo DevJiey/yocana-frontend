@@ -21,7 +21,11 @@ import BrandLoader from "../../components/BrandLoader"
 import GoldDustGalaxy from "../../components/GoldDustGalaxy"
 import { addToGuestCart } from "../../utils/guestCart"
 import { trackAddToCart, trackViewItem } from "../../utils/analytics"
-import { getProductReviewSummary } from "../../data/reviews"
+import {
+  INITIAL_REVIEWS,
+  fetchApprovedReviews,
+  getProductReviewSummary,
+} from "../../data/reviews"
 import hommeImage from "../../assets/collection-homme.webp"
 import femmeImage from "../../assets/collection-femme.webp"
 import hommeCampaignOne from "../../assets/homme-campaign-1.webp"
@@ -53,6 +57,7 @@ function ProductDetails() {
   const location = useLocation()
 
   const [product, setProduct] = useState(null)
+  const [reviews, setReviews] = useState(INITIAL_REVIEWS)
   const [quantity, setQuantity] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -94,6 +99,16 @@ function ProductDetails() {
 
     fetchProduct()
   }, [id])
+
+  useEffect(() => {
+    let active = true
+    fetchApprovedReviews().then((loaded) => {
+      if (active) setReviews(loaded)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const stock = Number(product?.current_stock || 0)
 
@@ -624,7 +639,7 @@ function ProductDetails() {
 
               {/* PRODUCT STAR RATING */}
               {(() => {
-                const reviewSummary = getProductReviewSummary(product.name)
+                const reviewSummary = getProductReviewSummary(product.name, reviews)
                 return (
                   <button
                     type="button"
@@ -876,7 +891,7 @@ function ProductDetails() {
 
           {/* PRODUCT REVIEWS SECTION */}
           {(() => {
-            const reviewSummary = getProductReviewSummary(product.name)
+            const reviewSummary = getProductReviewSummary(product.name, reviews)
             return (
               <section
                 id="product-reviews"
@@ -911,7 +926,59 @@ function ProductDetails() {
                   </div>
                 </div>
 
-                <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {/* Mobile slow auto-scrolling marquee */}
+                <div className="-mx-4 mt-6 overflow-hidden pb-1 md:hidden">
+                  <div className={reviewSummary.reviews.length > 1 ? "yocana-marquee-track-slow" : "flex justify-center px-4"}>
+                    {(reviewSummary.reviews.length > 1
+                      ? [...reviewSummary.reviews.slice(0, 4), ...reviewSummary.reviews.slice(0, 4)]
+                      : reviewSummary.reviews
+                    ).map((review, idx) => (
+                      <article
+                        key={`${review.id}-pm-${idx}`}
+                        className="mr-3.5 flex w-[76vw] max-w-[285px] shrink-0 flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0c0c0c]/90 p-4 backdrop-blur-xl"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-0.5 text-[#D4AF37]">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <FiStar
+                                  key={star}
+                                  size={11}
+                                  className={
+                                    star <= review.rating
+                                      ? "text-[#D4AF37]"
+                                      : "text-white/20"
+                                  }
+                                  fill={star <= review.rating ? "currentColor" : "none"}
+                                />
+                              ))}
+                            </div>
+                            <span className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/[0.06] px-2.5 py-0.5 text-[7.5px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                              {review.product}
+                            </span>
+                          </div>
+
+                          <p className="mt-3 font-serif text-xs italic leading-5 text-white/85">
+                            “{review.text}”
+                          </p>
+                        </div>
+
+                        <div className="mt-4 border-t border-white/[0.08] pt-3">
+                          <p className="text-xs font-semibold text-white">
+                            {review.name}
+                          </p>
+                          <p className="mt-0.5 text-[9.5px] text-white/40">
+                            ✓ {review.verifiedLabel}
+                            {!review.verifiedLabel.includes("·") && ` · ${review.date}`}
+                          </p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Desktop 3-column grid */}
+                <div className="mt-7 hidden md:grid md:grid-cols-3 md:gap-4">
                   {reviewSummary.reviews.slice(0, 3).map((review) => (
                     <article
                       key={review.id}

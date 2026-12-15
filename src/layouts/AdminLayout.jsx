@@ -13,6 +13,7 @@ import {
   FiXCircle,
   FiRotateCcw,
   FiBarChart2,
+  FiStar,
 } from "react-icons/fi"
 
 import yocanaLogo from "../assets/yocana-logo-gold.webp"
@@ -66,6 +67,11 @@ function AdminLayout({ children }) {
       label: "Returns",
       path: "/admin/returns",
       icon: <FiRotateCcw size={16} />,
+    },
+    {
+      label: "Reviews",
+      path: "/admin/reviews",
+      icon: <FiStar size={16} />,
     },
     {
       label: "Reports",
