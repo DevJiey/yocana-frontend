@@ -12,6 +12,7 @@ import {
   FiMinus,
   FiPlus,
   FiShoppingBag,
+  FiStar,
   FiZap,
 } from "react-icons/fi"
 
@@ -20,6 +21,7 @@ import BrandLoader from "../../components/BrandLoader"
 import GoldDustGalaxy from "../../components/GoldDustGalaxy"
 import { addToGuestCart } from "../../utils/guestCart"
 import { trackAddToCart, trackViewItem } from "../../utils/analytics"
+import { getProductReviewSummary } from "../../data/reviews"
 import hommeImage from "../../assets/collection-homme.webp"
 import femmeImage from "../../assets/collection-femme.webp"
 import hommeCampaignOne from "../../assets/homme-campaign-1.webp"
@@ -620,6 +622,50 @@ function ProductDetails() {
                 {product.name}
               </h1>
 
+              {/* PRODUCT STAR RATING */}
+              {(() => {
+                const reviewSummary = getProductReviewSummary(product.name)
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document
+                        .getElementById("product-reviews")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }}
+                    className="group mt-2.5 sm:mt-3.5 inline-flex items-center gap-2 text-left transition"
+                  >
+                    <div
+                      className="flex items-center gap-0.5 text-[#D4AF37]"
+                      aria-label={`${reviewSummary.average} out of 5 stars`}
+                    >
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <FiStar
+                          key={star}
+                          size={13}
+                          className={
+                            star <= Math.round(reviewSummary.average)
+                              ? "text-[#D4AF37]"
+                              : "text-white/20"
+                          }
+                          fill={
+                            star <= Math.round(reviewSummary.average)
+                              ? "currentColor"
+                              : "none"
+                          }
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-white sm:text-sm">
+                      {reviewSummary.average.toFixed(1)}
+                    </span>
+                    <span className="text-[11px] text-white/45 underline-offset-4 transition group-hover:text-[#D4AF37] group-hover:underline sm:text-xs">
+                      ({reviewSummary.count} verified reviews)
+                    </span>
+                  </button>
+                )
+              })()}
+
               {(() => {
                 const curr = Number(product.price || 1699)
                 const orig = Number(product.original_price || 2299)
@@ -827,6 +873,91 @@ function ProductDetails() {
               </div>
             </motion.div>
           </div>
+
+          {/* PRODUCT REVIEWS SECTION */}
+          {(() => {
+            const reviewSummary = getProductReviewSummary(product.name)
+            return (
+              <section
+                id="product-reviews"
+                className="mt-16 border-t border-white/10 pt-12 sm:mt-24 sm:pt-16"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-[9px] font-medium uppercase tracking-[0.35em] text-[#D4AF37]">
+                      Customer Reviews
+                    </p>
+                    <h2 className="mt-2 text-2xl font-medium tracking-tight text-white sm:text-3xl">
+                      {reviewSummary.label} Impressions
+                    </h2>
+                  </div>
+
+                  <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2">
+                    <div className="flex items-center gap-0.5 text-[#D4AF37]">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <FiStar
+                          key={star}
+                          size={12}
+                          fill="currentColor"
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs font-semibold text-white">
+                      {reviewSummary.average.toFixed(1)}
+                    </span>
+                    <span className="text-[11px] text-white/45">
+                      · {reviewSummary.count} verified reviews
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {reviewSummary.reviews.slice(0, 3).map((review) => (
+                    <article
+                      key={review.id}
+                      className="flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0c0c0c]/90 p-5 backdrop-blur-xl transition hover:border-[#D4AF37]/30"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-0.5 text-[#D4AF37]">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <FiStar
+                                key={star}
+                                size={12}
+                                className={
+                                  star <= review.rating
+                                    ? "text-[#D4AF37]"
+                                    : "text-white/20"
+                                }
+                                fill={star <= review.rating ? "currentColor" : "none"}
+                              />
+                            ))}
+                          </div>
+                          <span className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/[0.06] px-2.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37]">
+                            {review.product}
+                          </span>
+                        </div>
+
+                        <p className="mt-4 font-serif text-sm italic leading-6 text-white/85">
+                          “{review.text}”
+                        </p>
+                      </div>
+
+                      <div className="mt-5 border-t border-white/[0.08] pt-3.5">
+                        <p className="text-xs font-semibold text-white">
+                          {review.name}
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-white/40">
+                          ✓ {review.verifiedLabel}
+                          {!review.verifiedLabel.includes("·") && ` · ${review.date}`}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )
+          })()}
         </div>
       </main>
     </PublicLayout>
