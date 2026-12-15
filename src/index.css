@@ -145,11 +145,11 @@ body {
   will-change: transform;
 }
 
-.yocana-marquee-track:hover,
-.yocana-marquee-track:active,
-.yocana-marquee-track-slow:hover,
-.yocana-marquee-track-slow:active {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .yocana-marquee-track:hover,
+  .yocana-marquee-track-slow:hover {
+    animation-play-state: paused;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

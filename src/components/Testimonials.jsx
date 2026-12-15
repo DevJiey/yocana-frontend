@@ -10,6 +10,7 @@ import {
 } from "react-icons/fi"
 import GoldDustGalaxy from "./GoldDustGalaxy"
 import BrandLoader from "./BrandLoader"
+import AutoGlideTrack from "./common/AutoGlideTrack"
 import { API_URL } from "../config/api"
 import {
   INITIAL_REVIEWS,
@@ -402,9 +403,13 @@ function Testimonials() {
         {/* PHOTO REVIEW CARDS (SLOW AUTO-GLIDE ON MOBILE, 3-COL GRID ON DESKTOP) */}
         {photoReviews.length > 0 && (
           <div className="mt-5 sm:mt-6">
-            {/* Mobile slow auto-scrolling marquee */}
-            <div className="-mx-5 overflow-hidden px-0 pb-1 md:hidden">
-              <div className={photoReviews.length > 1 ? "yocana-marquee-track" : "flex justify-center px-5"}>
+            {/* Mobile slow auto-scrolling + swipeable track */}
+            <div className="-mx-5 pb-1 md:hidden">
+              <AutoGlideTrack
+                speed={24}
+                enabled={photoReviews.length > 1}
+                className={photoReviews.length > 1 ? "px-5" : "justify-center px-5"}
+              >
                 {(photoReviews.length > 1
                   ? [...photoReviews, ...photoReviews]
                   : photoReviews
@@ -473,7 +478,7 @@ function Testimonials() {
                     </article>
                   )
                 })}
-              </div>
+              </AutoGlideTrack>
             </div>
 
             {/* Desktop 3-column grid */}
@@ -561,9 +566,13 @@ function Testimonials() {
               More From Our Customers
             </p>
 
-            {/* Mobile slow auto-scrolling marquee */}
-            <div className="-mx-5 overflow-hidden px-0 pb-1 md:hidden">
-              <div className={textReviews.length > 1 ? "yocana-marquee-track-slow" : "flex justify-center px-5"}>
+            {/* Mobile slow auto-scrolling + swipeable track */}
+            <div className="-mx-5 pb-1 md:hidden">
+              <AutoGlideTrack
+                speed={20}
+                enabled={textReviews.length > 1}
+                className={textReviews.length > 1 ? "px-5" : "justify-center px-5"}
+              >
                 {(textReviews.length > 1
                   ? [...textReviews, ...textReviews]
                   : textReviews
@@ -620,7 +629,7 @@ function Testimonials() {
                     </article>
                   )
                 })}
-              </div>
+              </AutoGlideTrack>
             </div>
 
             {/* Desktop 3-column grid */}

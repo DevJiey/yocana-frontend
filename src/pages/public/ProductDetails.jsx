@@ -19,6 +19,7 @@ import {
 import PublicLayout from "../../layouts/PublicLayout"
 import BrandLoader from "../../components/BrandLoader"
 import GoldDustGalaxy from "../../components/GoldDustGalaxy"
+import AutoGlideTrack from "../../components/common/AutoGlideTrack"
 import { addToGuestCart } from "../../utils/guestCart"
 import { trackAddToCart, trackViewItem } from "../../utils/analytics"
 import {
@@ -926,9 +927,13 @@ function ProductDetails() {
                   </div>
                 </div>
 
-                {/* Mobile slow auto-scrolling marquee */}
-                <div className="-mx-4 mt-6 overflow-hidden pb-1 md:hidden">
-                  <div className={reviewSummary.reviews.length > 1 ? "yocana-marquee-track-slow" : "flex justify-center px-4"}>
+                {/* Mobile slow auto-scrolling + swipeable track */}
+                <div className="-mx-4 mt-6 pb-1 md:hidden">
+                  <AutoGlideTrack
+                    speed={20}
+                    enabled={reviewSummary.reviews.length > 1}
+                    className={reviewSummary.reviews.length > 1 ? "px-4" : "justify-center px-4"}
+                  >
                     {(reviewSummary.reviews.length > 1
                       ? [...reviewSummary.reviews.slice(0, 4), ...reviewSummary.reviews.slice(0, 4)]
                       : reviewSummary.reviews
@@ -974,7 +979,7 @@ function ProductDetails() {
                         </div>
                       </article>
                     ))}
-                  </div>
+                  </AutoGlideTrack>
                 </div>
 
                 {/* Desktop 3-column grid */}
