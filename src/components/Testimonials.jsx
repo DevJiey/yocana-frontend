@@ -47,7 +47,15 @@ function Testimonials() {
   const [reviews, setReviews] = useState(INITIAL_REVIEWS)
   const [activeFilter, setActiveFilter] = useState("all")
   const [showAllTextReviews, setShowAllTextReviews] = useState(false)
-  const [helpfulVotes, setHelpfulVotes] = useState({})
+  const [helpfulVotes, setHelpfulVotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem("yocana_helpful_votes")
+      return saved ? JSON.parse(saved) : {}
+    } catch {
+      return {}
+    }
+  })
+  const [sessionHelpfulBump, setSessionHelpfulBump] = useState({})
 
   // Write a Review modal state
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -106,19 +114,29 @@ function Testimonials() {
     const alreadyVoted = Boolean(helpfulVotes[review.id])
     if (alreadyVoted) return
 
-    setHelpfulVotes((prev) => ({
+    setHelpfulVotes((prev) => {
+      const next = { ...prev, [review.id]: true }
+      try {
+        localStorage.setItem("yocana_helpful_votes", JSON.stringify(next))
+      } catch {
+        // ignore storage errors
+      }
+      return next
+    })
+
+    setSessionHelpfulBump((prev) => ({
       ...prev,
-      [review.id]: true,
+      [review.id]: (prev[review.id] || 0) + 1,
     }))
 
-    if (review.dbId) {
-      try {
-        await fetch(`${API_URL}/api/reviews/${review.dbId}/helpful`, {
-          method: "POST",
-        })
-      } catch {
-        // Optimistic UI stays intact
-      }
+    try {
+      const endpoint = review.dbId
+        ? `${API_URL}/api/reviews/${review.dbId}/helpful`
+        : `${API_URL}/api/reviews/key/${encodeURIComponent(review.id)}/helpful`
+
+      await fetch(endpoint, { method: "POST" })
+    } catch {
+      // Optimistic UI stays intact
     }
   }
 
@@ -392,7 +410,9 @@ function Testimonials() {
                   : photoReviews
                 ).map((review, idx) => {
                   const voted = Boolean(helpfulVotes[review.id])
-                  const count = (review.helpfulCount || 0) + (voted ? 1 : 0)
+                  const count =
+                    (review.helpfulCount || 0) +
+                    (sessionHelpfulBump[review.id] || 0)
 
                   return (
                     <article
@@ -460,7 +480,9 @@ function Testimonials() {
             <div className="hidden md:grid md:grid-cols-3 md:gap-5">
               {photoReviews.map((review) => {
                 const voted = Boolean(helpfulVotes[review.id])
-                const count = (review.helpfulCount || 0) + (voted ? 1 : 0)
+                const count =
+                  (review.helpfulCount || 0) +
+                  (sessionHelpfulBump[review.id] || 0)
 
                 return (
                   <motion.article

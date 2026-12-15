@@ -223,8 +223,14 @@ export async function fetchApprovedReviews() {
     if (!data.success || !Array.isArray(data.reviews)) {
       return INITIAL_REVIEWS
     }
+    const extras = data.helpful_extras || {}
+    const hydratedInitial = INITIAL_REVIEWS.map((item) => ({
+      ...item,
+      helpfulCount:
+        Number(item.helpfulCount || 0) + Number(extras[item.id] || 0),
+    }))
     const liveReviews = data.reviews.map(normalizeApiReview)
-    return [...liveReviews, ...INITIAL_REVIEWS]
+    return [...liveReviews, ...hydratedInitial]
   } catch {
     return INITIAL_REVIEWS
   }
