@@ -59,14 +59,18 @@ function Footer() {
         },
         {
           heading: "2. How We Use Your Information",
-          text: "Your data is used strictly for order processing, payment verification, SPX Express courier delivery, and order status notifications. We never sell, rent, or trade your personal information to third parties.",
+          text: "Your data is used strictly for order processing, payment verification, courier delivery (SPX Express / J&T Express), and order status notifications. We never sell, rent, or trade your personal information to third parties.",
         },
         {
           heading: "3. Account Security & Google Sign-In",
           text: "All sessions and passwords are protected with industry-standard encryption. If you choose Google Sign-In, we only access your basic profile name and email to verify and manage your YOCANA account.",
         },
         {
-          heading: "4. Your Privacy Rights",
+          heading: "4. Cookies & Website Analytics",
+          text: "We use essential browser storage (localStorage) to keep your login session and shopping cart working, along with Google Analytics (GA4) to understand aggregate site traffic and improve the shopping experience. No payment card details or passwords are ever shared with analytics services.",
+        },
+        {
+          heading: "5. Your Privacy Rights",
           text: "In compliance with the Philippine Data Privacy Act of 2012 (RA 10173), you may review, update, or request deletion of your personal data anytime through your Account or official support channels.",
         },
       ],
@@ -90,7 +94,7 @@ function Footer() {
         },
         {
           heading: "4. Delivery & Intellectual Property",
-          text: "Nationwide shipping is handled via SPX Express with tracking updates in your Account. All YOCANA trademarks, bottle designs, photography, and website materials belong exclusively to YOCANA.",
+          text: "Nationwide shipping is handled via SPX Express and J&T Express with tracking updates in your Account. All YOCANA trademarks, bottle designs, photography, and website materials belong exclusively to YOCANA.",
         },
       ],
     },

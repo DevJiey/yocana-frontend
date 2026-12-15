@@ -3,7 +3,9 @@ import {
   BrowserRouter,
   Routes,
   Route,
+  useLocation,
 } from "react-router-dom"
+import { trackPageView } from "./utils/analytics"
 import { AnimatePresence } from "motion/react"
 import Home from "./pages/public/Home"
 import Login from "./pages/public/Login"
@@ -47,6 +49,16 @@ function getInitialEntryOverlay() {
   return "intro"
 }
 
+function AnalyticsPageTracker() {
+  const location = useLocation()
+
+  useEffect(() => {
+    trackPageView(`${location.pathname}${location.search}`)
+  }, [location.pathname, location.search])
+
+  return null
+}
+
 function App() {
   const [entryOverlay, setEntryOverlay] = useState(getInitialEntryOverlay)
 
@@ -74,6 +86,7 @@ function App() {
 
       <BrowserRouter>
         <ScrollToTop />
+        <AnalyticsPageTracker />
         <Routes>
           {/* PUBLIC */}
           <Route

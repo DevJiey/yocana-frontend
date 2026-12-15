@@ -630,6 +630,12 @@ function OrderDetails() {
                             Shopee Xpress
                           </span>
                         )}
+                        {(tracking.shipment.courier_name.toLowerCase().includes("j&t") ||
+                          tracking.shipment.courier_name.toLowerCase().includes("jnt")) && (
+                          <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-red-400 border border-red-500/20">
+                            J&T Express
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -676,7 +682,10 @@ function OrderDetails() {
                         <span>
                           {tracking.shipment.courier_name.toLowerCase().includes("spx")
                             ? "Track on SPX Express"
-                            : "Track on Courier Portal"}
+                            : tracking.shipment.courier_name.toLowerCase().includes("j&t") ||
+                                tracking.shipment.courier_name.toLowerCase().includes("jnt")
+                              ? "Track on J&T Express"
+                              : "Track on Courier Portal"}
                         </span>
                         <FiExternalLink size={12} />
                       </a>

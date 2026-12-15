@@ -176,9 +176,6 @@ function Shop() {
                                                     {product.discount}
                                                 </span>
                                             </div>
-                                            <p className="mt-2 text-[8px] font-medium uppercase tracking-[0.08em] text-[#D4AF37]/90 sm:text-[10px] sm:tracking-[0.12em]">
-                                                5% off 1 bottle · 12% off any 2
-                                            </p>
                                         </div>
                                     </div>
                                 </Link>

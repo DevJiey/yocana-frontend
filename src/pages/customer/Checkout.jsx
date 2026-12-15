@@ -16,6 +16,7 @@ import {
 import PublicLayout from "../../layouts/PublicLayout"
 import BrandLoader from "../../components/BrandLoader"
 import { apiFetch } from "../../utils/apiFetch"
+import { trackBeginCheckout, trackPurchase } from "../../utils/analytics"
 
 function Checkout() {
     const navigate = useNavigate()
@@ -159,6 +160,7 @@ function Checkout() {
                 }
 
                 setCart(data.cart)
+                trackBeginCheckout(data.cart)
             } catch (err) {
                 setError(err.message)
             } finally {
@@ -248,6 +250,7 @@ function Checkout() {
             }
 
             const createdOrder = data.order
+            trackPurchase(createdOrder, cart.items)
 
             window.dispatchEvent(
                 new Event("yocana-cart-updated")
@@ -566,7 +569,7 @@ function Checkout() {
                                     <div className="mt-2 sm:mt-3 flex flex-col gap-2.5 sm:gap-3 rounded-xl border border-[#D4AF37]/20 bg-[#D4AF37]/[0.025] p-3 sm:p-4 sm:flex-row sm:items-center sm:justify-between">
                                         <div>
                                             <p className="text-sm text-white/75">
-                                                Standard Courier (SPX Express) · {shippingRegion}
+                                                Standard Courier (SPX / J&T Express) · {shippingRegion}
                                             </p>
 
                                             <p className="mt-0.5 text-[8px] sm:text-[9px] leading-4 text-white/40">
@@ -757,7 +760,7 @@ function Checkout() {
                                     {discountAmount > 0 && (
                                         <div className="flex justify-between text-xs sm:text-sm">
                                             <span className="text-[#D4AF37]">
-                                                3-Day Sale Discount
+                                                Discount
                                             </span>
                                             <span className="font-medium text-[#D4AF37]">
                                                 -₱{formatPrice(discountAmount)}

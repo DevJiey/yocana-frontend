@@ -19,6 +19,7 @@ import PublicLayout from "../../layouts/PublicLayout"
 import BrandLoader from "../../components/BrandLoader"
 import GoldDustGalaxy from "../../components/GoldDustGalaxy"
 import { addToGuestCart } from "../../utils/guestCart"
+import { trackAddToCart, trackViewItem } from "../../utils/analytics"
 import hommeImage from "../../assets/collection-homme.webp"
 import femmeImage from "../../assets/collection-femme.webp"
 import hommeCampaignOne from "../../assets/homme-campaign-1.webp"
@@ -81,6 +82,7 @@ function ProductDetails() {
 
         setProduct(data.product)
         setQuantity(1)
+        trackViewItem(data.product)
       } catch (err) {
         setError(err.message)
       } finally {
@@ -261,6 +263,7 @@ function ProductDetails() {
       )
 
       addToGuestCart(product, quantity)
+      trackAddToCart(product, quantity)
       setCartStatus("success")
 
       setTimeout(() => {
@@ -319,6 +322,7 @@ function ProductDetails() {
 
       // Keep the loading state visible briefly
       // so the transition feels intentional.
+      trackAddToCart(product, quantity)
       await new Promise((resolve) =>
         setTimeout(resolve, 700)
       )
@@ -347,6 +351,7 @@ function ProductDetails() {
 
     if (!token) {
       addToGuestCart(product, quantity)
+      trackAddToCart(product, quantity)
       navigate("/login", {
         state: {
           from: "/checkout",
@@ -650,15 +655,6 @@ function ProductDetails() {
                 )
               })()}
 
-              <div className="mt-3 inline-flex max-w-full flex-col rounded-lg border border-[#D4AF37]/25 bg-[#D4AF37]/[0.07] px-3 py-2 sm:mt-4 sm:px-4">
-                <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[#D4AF37] sm:text-[10px]">
-                  3-Day Exclusive Sale
-                </span>
-                <span className="mt-1 text-[10px] text-white/75 sm:text-xs">
-                  5% off 1 bottle · 12% off any 2 bottles
-                </span>
-              </div>
-
               {/* PRODUCT DETAILS */}
               <div className="mt-3.5 sm:mt-7 flex items-center gap-3 sm:gap-5 border-y border-white/10 py-2.5 sm:py-4">
 
@@ -819,7 +815,7 @@ function ProductDetails() {
                       <span className="text-base">🚚</span>
                       <div>
                         <p className="text-[10px] font-medium tracking-wide text-white/80">
-                          SPX Express Courier
+                          SPX & J&T Express Courier
                         </p>
                         <p className="text-[9px] text-white/35">
                           Door-to-door delivery with live tracking

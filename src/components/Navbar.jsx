@@ -20,7 +20,6 @@ import {
 
 import yocanaLogo from "../assets/yocana-logo-gold.webp"
 import CartDrawer from "./cart/CartDrawer"
-import AnnouncementBar from "./AnnouncementBar"
 import { getGuestCart } from "../utils/guestCart"
 
 function Navbar() {
@@ -358,8 +357,6 @@ function Navbar() {
   return (
     <>
       <div className="fixed left-0 top-0 z-50 w-full">
-        <AnnouncementBar />
-
         <header
           className={`relative w-full border-b transition-all duration-300 ${
             isScrolled

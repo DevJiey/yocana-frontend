@@ -760,7 +760,7 @@ function CartDrawer({
                   {Number(cart.discount_amount || 0) > 0 && (
                     <div className="mb-3 flex items-center justify-between text-[10px]">
                       <span className="uppercase tracking-[0.12em] text-[#D4AF37]">
-                        3-Day Sale Savings
+                        Discount
                       </span>
                       <span className="font-medium text-[#D4AF37]">
                         -₱{formatPrice(cart.discount_amount)}

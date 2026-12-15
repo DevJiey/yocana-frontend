@@ -244,7 +244,7 @@ function PaymentPending() {
 
                         <p className="mx-auto mt-3 max-w-xl text-xs leading-6 text-white/45 sm:text-sm">
                             {isPaid
-                                ? "Your online payment has been confirmed by our team. Your order is now being prepared for SPX shipment."
+                                ? "Your online payment has been confirmed by our team. Your order is now being prepared for shipment."
                                 : "Scan the QR code below or transfer via GCash / Maya, then enter your Reference Number to verify."}
                         </p>
                     </motion.div>
