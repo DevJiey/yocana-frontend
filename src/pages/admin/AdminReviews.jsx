@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { AnimatePresence, motion } from "motion/react"
 import {
   FiCheck,
   FiEyeOff,
@@ -12,6 +13,7 @@ import {
 
 import { API_URL } from "../../config/api"
 import AdminLayout from "../../layouts/AdminLayout"
+import BrandLoader from "../../components/BrandLoader"
 
 function AdminReviews() {
   const [reviews, setReviews] = useState([])
@@ -24,6 +26,10 @@ function AdminReviews() {
   const [replyingId, setReplyingId] = useState(null)
   const [replyDraft, setReplyDraft] = useState("")
   const [previewPhoto, setPreviewPhoto] = useState("")
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [loaderOpen, setLoaderOpen] = useState(false)
+  const [loaderStatus, setLoaderStatus] = useState("loading")
+  const [loaderMessage, setLoaderMessage] = useState("")
 
   const token = localStorage.getItem("yocana_token")
 
@@ -89,15 +95,17 @@ function AdminReviews() {
     }
   }
 
-  const deleteReview = async (reviewId) => {
-    const confirmed = window.confirm(
-      "Delete this review permanently? This cannot be undone."
-    )
-    if (!confirmed) return
+  const confirmDeleteReview = async () => {
+    if (!deleteTarget) return
+    const reviewId = deleteTarget.id
 
     try {
       setBusyId(reviewId)
       setError("")
+      setDeleteTarget(null)
+      setLoaderStatus("loading")
+      setLoaderMessage("Deleting review")
+      setLoaderOpen(true)
 
       const response = await fetch(`${API_URL}/api/reviews/admin/${reviewId}`, {
         method: "DELETE",
@@ -112,7 +120,14 @@ function AdminReviews() {
       }
 
       setReviews((prev) => prev.filter((item) => item.id !== reviewId))
+      setLoaderStatus("success")
+      setLoaderMessage("Review deleted")
+
+      setTimeout(() => {
+        setLoaderOpen(false)
+      }, 1200)
     } catch (err) {
+      setLoaderOpen(false)
       setError(err.message || "Failed to delete review")
     } finally {
       setBusyId(null)
@@ -171,6 +186,11 @@ function AdminReviews() {
 
   return (
     <AdminLayout>
+      <BrandLoader
+        show={loaderOpen}
+        status={loaderStatus}
+        message={loaderMessage}
+      />
       <div className="px-4 py-7 sm:px-5 md:px-8">
         <div className="mx-auto max-w-6xl">
           {/* HEADER */}
@@ -487,7 +507,7 @@ function AdminReviews() {
                           <button
                             type="button"
                             disabled={isBusy}
-                            onClick={() => deleteReview(review.id)}
+                            onClick={() => setDeleteTarget(review)}
                             className="inline-flex items-center justify-center rounded-full border border-red-500/20 bg-red-500/[0.06] p-1.5 text-red-400 transition hover:bg-red-500/20 disabled:opacity-50"
                             title="Delete review"
                           >
@@ -503,6 +523,80 @@ function AdminReviews() {
           </div>
         </div>
       </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <AnimatePresence>
+        {deleteTarget && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setDeleteTarget(null)}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 px-4 py-6 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.22 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md rounded-2xl border border-red-500/25 bg-[#0b0b0b] p-6 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                aria-label="Close delete modal"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-white/50 transition hover:border-white/30 hover:text-white"
+              >
+                <FiX size={15} />
+              </button>
+
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-400">
+                <FiTrash2 size={18} />
+              </div>
+
+              <h3 className="mt-4 text-lg font-medium text-white">
+                Delete Customer Review?
+              </h3>
+
+              <p className="mt-1.5 text-xs leading-5 text-white/45">
+                This will permanently remove{" "}
+                <span className="font-medium text-white/85">
+                  {deleteTarget.customer_name}
+                </span>
+                &apos;s review for{" "}
+                <span className="text-[#D4AF37]">
+                  {deleteTarget.product_name}
+                </span>
+                . This action cannot be undone.
+              </p>
+
+              <div className="mt-4 rounded-xl border border-white/10 bg-[#050505] p-3">
+                <p className="line-clamp-3 font-serif text-xs italic leading-5 text-white/70">
+                  “{deleteTarget.review_text}”
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(null)}
+                  className="rounded-full border border-white/15 bg-white/[0.03] px-5 py-2 text-[10px] font-medium uppercase tracking-[0.18em] text-white/60 transition hover:border-white/30 hover:text-white"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={confirmDeleteReview}
+                  className="rounded-full border border-red-500/40 bg-red-500/20 px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-red-300 transition hover:bg-red-500/30"
+                >
+                  Delete Review
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* PHOTO LIGHTBOX */}
       {previewPhoto && (

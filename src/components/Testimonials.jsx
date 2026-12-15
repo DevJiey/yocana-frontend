@@ -9,6 +9,7 @@ import {
   FiThumbsUp,
 } from "react-icons/fi"
 import GoldDustGalaxy from "./GoldDustGalaxy"
+import BrandLoader from "./BrandLoader"
 import { API_URL } from "../config/api"
 import {
   INITIAL_REVIEWS,
@@ -58,7 +59,9 @@ function Testimonials() {
   const [reviewPhotoPreview, setReviewPhotoPreview] = useState("")
   const [submittingReview, setSubmittingReview] = useState(false)
   const [submitError, setSubmitError] = useState("")
-  const [reviewSubmitted, setReviewSubmitted] = useState(false)
+  const [loaderOpen, setLoaderOpen] = useState(false)
+  const [loaderStatus, setLoaderStatus] = useState("loading")
+  const [loaderMessage, setLoaderMessage] = useState("")
 
   useEffect(() => {
     let active = true
@@ -138,6 +141,9 @@ function Testimonials() {
     try {
       setSubmittingReview(true)
       setSubmitError("")
+      setLoaderStatus("loading")
+      setLoaderMessage("Submitting your review")
+      setLoaderOpen(true)
 
       const token = localStorage.getItem("yocana_token")
       const headers = {
@@ -164,8 +170,22 @@ function Testimonials() {
         throw new Error(data.message || "Unable to submit review right now.")
       }
 
-      setReviewSubmitted(true)
+      setIsModalOpen(false)
+      setLoaderStatus("success")
+      setLoaderMessage("Review submitted for approval")
+
+      setTimeout(() => {
+        setLoaderOpen(false)
+        setReviewName("")
+        setReviewProduct("Pour Homme")
+        setReviewRating(5)
+        setHoverRating(0)
+        setReviewText("")
+        setReviewPhotoPreview("")
+        setSubmitError("")
+      }, 1700)
     } catch (err) {
+      setLoaderOpen(false)
       setSubmitError(err.message || "Unable to submit review right now.")
     } finally {
       setSubmittingReview(false)
@@ -173,6 +193,7 @@ function Testimonials() {
   }
 
   const resetModal = () => {
+    if (submittingReview) return
     setIsModalOpen(false)
     setTimeout(() => {
       setReviewName("")
@@ -182,7 +203,6 @@ function Testimonials() {
       setReviewText("")
       setReviewPhotoPreview("")
       setSubmitError("")
-      setReviewSubmitted(false)
     }, 250)
   }
 
@@ -191,6 +211,11 @@ function Testimonials() {
       id="reviews"
       className="relative overflow-hidden bg-[#050505] px-5 py-16 sm:py-20 md:px-8 md:py-24"
     >
+      <BrandLoader
+        show={loaderOpen}
+        status={loaderStatus}
+        message={loaderMessage}
+      />
       <GoldDustGalaxy />
 
       <div className="relative z-10 mx-auto max-w-6xl">
@@ -683,28 +708,7 @@ function Testimonials() {
                 <FiX size={16} />
               </button>
 
-              {reviewSubmitted ? (
-                <div className="py-6 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
-                    <FiCheck size={22} />
-                  </div>
-                  <h3 className="mt-4 text-lg font-medium text-white">
-                    Thank you for your review!
-                  </h3>
-                  <p className="mt-2 text-xs leading-5 text-white/50">
-                    Your review has been submitted and will appear here once
-                    verified and approved by the YOCANA team.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={resetModal}
-                    className="mt-6 rounded-full bg-[#D4AF37] px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#050505] transition hover:bg-[#E1C35B]"
-                  >
-                    Done
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmitReview} className="space-y-4">
+              <form onSubmit={handleSubmitReview} className="space-y-4">
                   <div>
                     <p className="text-[9px] uppercase tracking-[0.3em] text-[#D4AF37]">
                       Share Your Experience
@@ -837,10 +841,9 @@ function Testimonials() {
                     disabled={submittingReview}
                     className="mt-2 w-full rounded-full bg-[#D4AF37] py-3 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#050505] transition hover:bg-[#E1C35B] disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {submittingReview ? "Submitting..." : "Submit Review"}
+                    Submit Review
                   </button>
                 </form>
-              )}
             </motion.div>
           </motion.div>
         )}
